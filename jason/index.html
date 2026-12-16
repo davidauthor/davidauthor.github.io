@@ -1,0 +1,1180 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Jason Voorhees Puzzle</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&family=Creepster&display=swap" rel="stylesheet" />
+    <style>
+      * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+      :root {
+        color-scheme: light dark;
+        --bg1: #0a1622;
+        --bg2: #06101a;
+        --ink: #eef4ee;
+        --muted: #a9bdb4;
+        --panel: rgba(13, 30, 42, 0.82);
+        --panel-line: rgba(168, 216, 200, 0.22);
+        --pill: rgba(16, 38, 52, 0.85);
+        --accent: #c0272d;
+        --accent-dark: #8f1a20;
+        --gold: #f2c14e;
+        --pine: rgba(3, 12, 14, 0.55);
+        --moon: #f4ecd2;
+        --warn: #ff8a7a;
+        --board-frame: #1c130c;
+        --btn: rgba(20, 44, 58, 0.92);
+        --btn-ink: #eef4ee;
+        --seg-on: #e8f2e9;
+        --seg-on-ink: #10222e;
+        --shadow: 0 18px 44px rgba(0, 0, 0, 0.5);
+      }
+      @media (prefers-color-scheme: light) {
+        :root {
+          --bg1: #cfe0d8;
+          --bg2: #9fbdb2;
+          --ink: #14251f;
+          --muted: #3d5a4f;
+          --panel: rgba(244, 248, 243, 0.88);
+          --panel-line: rgba(20, 60, 48, 0.22);
+          --pill: rgba(244, 248, 243, 0.85);
+          --pine: rgba(24, 62, 50, 0.35);
+          --moon: #fff7dd;
+          --warn: #b02318;
+          --board-frame: #3a2a1a;
+          --btn: rgba(244, 248, 243, 0.94);
+          --btn-ink: #14251f;
+          --seg-on: #173a2e;
+          --seg-on-ink: #f2f7f0;
+          --shadow: 0 18px 40px rgba(20, 50, 40, 0.28);
+        }
+      }
+      html, body { margin: 0; padding: 0; }
+      body {
+        font-family: "Barlow", system-ui, -apple-system, "Segoe UI", sans-serif;
+        color: var(--ink);
+        background:
+          radial-gradient(120% 70% at 82% -10%, rgba(244, 236, 210, 0.16), transparent 55%),
+          linear-gradient(180deg, var(--bg1) 0%, var(--bg2) 78%);
+        min-height: 100dvh;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+        overflow-x: hidden;
+      }
+      .scene { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+      .moon {
+        position: absolute; top: 26px; right: 7vw; width: 58px; height: 58px; border-radius: 50%;
+        background: var(--moon); opacity: 0.9;
+        box-shadow: 0 0 34px 10px rgba(244, 236, 210, 0.28);
+      }
+      .moon::after {
+        content: ""; position: absolute; inset: 0; border-radius: 50%;
+        background:
+          radial-gradient(circle at 34% 38%, rgba(120, 110, 80, 0.20) 0 7px, transparent 8px),
+          radial-gradient(circle at 62% 62%, rgba(120, 110, 80, 0.16) 0 5px, transparent 6px),
+          radial-gradient(circle at 52% 24%, rgba(120, 110, 80, 0.14) 0 4px, transparent 5px);
+      }
+      .pines { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 104px; color: var(--pine); }
+      @media (max-width: 700px) { .moon { display: none; } }
+      .fog {
+        position: absolute; left: -20%; right: -20%; bottom: 8%; height: 90px;
+        background: radial-gradient(50% 100% at 50% 50%, rgba(220, 235, 230, 0.13), transparent 70%);
+        animation: drift 16s ease-in-out infinite alternate;
+      }
+      @keyframes drift { from { transform: translateX(-3%);} to { transform: translateX(3%);} }
+
+      .wrap {
+        position: relative; z-index: 1;
+        max-width: 560px; margin: 0 auto;
+        padding: 12px 12px 14px;
+        display: flex; flex-direction: column; align-items: center; gap: 9px;
+        --board: max(272px, min(94vw, 470px, calc(100dvh - 374px)));
+      }
+      header {
+        width: var(--board); max-width: 100%;
+        display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      }
+      .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+      .brand .maskSvg { width: 38px; height: auto; flex: 0 0 auto; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.45)); }
+      h1 {
+        font-family: "Creepster", "Barlow Condensed", sans-serif;
+        font-size: clamp(26px, 7vw, 36px); line-height: 0.95; margin: 0; letter-spacing: 0.02em;
+        font-weight: 400; text-shadow: 2px 2px 0 rgba(143, 26, 32, 0.75);
+      }
+      .brand p { margin: 2px 0 0; color: var(--muted); font-size: 13.5px; font-weight: 600; letter-spacing: 0.04em; }
+      .topbtns { display: flex; gap: 8px; flex: 0 0 auto; }
+      .iconbtn {
+        width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--panel-line);
+        background: var(--pill); color: var(--ink); display: grid; place-items: center; cursor: pointer;
+      }
+      .iconbtn svg { width: 21px; height: 21px; }
+      .iconbtn:active { transform: scale(0.94); }
+
+      .stats {
+        width: var(--board); max-width: 100%;
+        display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px;
+      }
+      .pill {
+        background: var(--pill); border: 1px solid var(--panel-line); border-radius: 14px;
+        padding: 5px 4px 6px; text-align: center; min-width: 0;
+      }
+      .pill .lab { display: block; font-size: 10.5px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+      .pill .val { display: block; font-family: "Barlow Condensed", sans-serif; font-size: 21px; font-weight: 700; line-height: 1.05; font-variant-numeric: tabular-nums; }
+      .pill .val .of { color: var(--muted); font-size: 16px; }
+
+      .segmented {
+        width: var(--board); max-width: 100%;
+        display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;
+        background: var(--pill); border: 1px solid var(--panel-line); border-radius: 16px; padding: 4px;
+      }
+      .segmented button {
+        border: 0; background: transparent; color: var(--muted); cursor: pointer; border-radius: 12px;
+        padding: 5px 2px 6px; min-height: 44px; font-family: inherit;
+      }
+      .segmented button .nm { display: block; font-family: "Barlow Condensed", sans-serif; font-size: 16.5px; font-weight: 700; line-height: 1; letter-spacing: 0.02em; }
+      .segmented button .sz { display: block; font-size: 11px; font-weight: 600; margin-top: 2px; opacity: 0.85; }
+      .segmented button.on { background: var(--seg-on); color: var(--seg-on-ink); box-shadow: 0 3px 10px rgba(0,0,0,0.25); }
+
+      .rule {
+        width: var(--board); max-width: 100%; margin: 0; text-align: center;
+        font-size: 15px; line-height: 1.35; color: var(--ink);
+      }
+      .rule b { color: var(--gold); }
+      @media (prefers-color-scheme: light) { .rule b { color: #8f1a20; } }
+
+      .boardWrap { position: relative; width: var(--board); max-width: 100%; }
+      #board {
+        width: 100%; aspect-ratio: 1 / 1;
+        display: grid; gap: 0;
+        border: 5px solid var(--board-frame); border-radius: 16px; overflow: hidden;
+        box-shadow: var(--shadow);
+        touch-action: none; user-select: none; -webkit-user-select: none;
+        background: #223;
+      }
+      .cell {
+        position: relative; border: 0; margin: 0; padding: 0; cursor: pointer;
+        display: grid; place-items: center; min-height: 0; min-width: 0; overflow: hidden; font-family: inherit;
+        --cell: calc(var(--board) / var(--n, 7));
+      }
+      .cell:focus-visible { outline: 3px solid var(--gold); outline-offset: -3px; z-index: 2; }
+      .cell .xmark {
+        font-size: calc(var(--cell) * 0.5); line-height: 1; font-weight: 700;
+        color: rgba(26, 22, 38, 0.78); pointer-events: none;
+      }
+      .cell .xmark.auto { font-size: calc(var(--cell) * 0.36); color: rgba(26, 22, 38, 0.34); font-weight: 600; }
+      .cell .maskSvg { width: 80%; height: auto; max-height: 90%; pointer-events: none; filter: drop-shadow(0 3px 4px rgba(0,0,0,0.4)); }
+      .cell.pop .maskSvg { animation: pop 0.22s ease-out; }
+      @keyframes pop { 0% { transform: scale(0.4) rotate(-7deg);} 60% { transform: scale(1.14) rotate(2deg);} 100% { transform: scale(1);} }
+      .cell.conflict { z-index: 1; }
+      .cell.conflict::after {
+        content: ""; position: absolute; inset: 2px; border: 3px solid var(--accent); border-radius: 8px;
+        pointer-events: none; animation: pulse 0.7s ease-in-out infinite alternate;
+      }
+      .cell.conflict .maskSvg { filter: drop-shadow(0 0 7px rgba(192, 39, 45, 0.95)); }
+      @keyframes pulse { from { opacity: 0.45;} to { opacity: 1;} }
+      .cell.hinted::before {
+        content: ""; position: absolute; inset: 3px; border: 2.5px dashed rgba(160, 105, 0, 0.85);
+        border-radius: 8px; pointer-events: none;
+      }
+      #confetti { position: absolute; inset: -6px; pointer-events: none; overflow: visible; z-index: 3; }
+      .confetti-bit { position: absolute; top: -8px; border-radius: 2px; animation: fall linear forwards; }
+      @keyframes fall {
+        0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+        100% { transform: translateY(calc(var(--board) + 30px)) rotate(560deg); opacity: 0.15; }
+      }
+
+      #message {
+        width: var(--board); max-width: 100%; margin: 0; min-height: 22px; text-align: center;
+        font-size: 15.5px; font-weight: 600; color: var(--muted);
+      }
+      #message.warn { color: var(--warn); }
+      #message.good { color: #7fd08c; }
+      @media (prefers-color-scheme: light) { #message.good { color: #1e7a34; } }
+
+      .controls {
+        width: var(--board); max-width: 100%;
+        display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+      }
+      .controls button, .bigbtn, .ghostbtn {
+        font-family: "Barlow Condensed", sans-serif; font-weight: 700; letter-spacing: 0.03em;
+        border-radius: 14px; cursor: pointer; min-height: 50px;
+      }
+      .controls button {
+        background: var(--btn); color: var(--btn-ink); border: 1px solid var(--panel-line);
+        font-size: 18px; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 6px 2px;
+      }
+      .controls button svg { width: 18px; height: 18px; flex: 0 0 auto; }
+      .controls button:active, .bigbtn:active, .ghostbtn:active { transform: scale(0.97); }
+      .controls button:disabled { opacity: 0.38; cursor: default; transform: none; }
+
+      .subcontrols {
+        width: var(--board); max-width: 100%;
+        display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      }
+      .toggle {
+        display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 4px 6px;
+        background: none; border: 0; color: var(--ink); font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer;
+      }
+      .toggle .track {
+        width: 48px; height: 28px; border-radius: 999px; background: rgba(140, 160, 150, 0.45);
+        position: relative; transition: background 0.18s; flex: 0 0 auto;
+      }
+      .toggle .track::after {
+        content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%;
+        background: #f4f6f2; box-shadow: 0 2px 5px rgba(0,0,0,0.35); transition: left 0.18s;
+      }
+      .toggle[aria-pressed="true"] .track { background: #2e7d4f; }
+      .toggle[aria-pressed="true"] .track::after { left: 23px; }
+      .howbtn {
+        min-height: 44px; padding: 6px 14px; border-radius: 999px; cursor: pointer;
+        background: var(--pill); color: var(--ink); border: 1px solid var(--panel-line);
+        font-family: inherit; font-size: 15px; font-weight: 700;
+      }
+      footer {
+        width: var(--board); max-width: 100%; text-align: center;
+        color: var(--muted); font-size: 13px; line-height: 1.45; margin: 0;
+      }
+
+      .overlay {
+        position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center;
+        padding: 16px; background: rgba(4, 10, 16, 0.55);
+      }
+      .overlay[hidden] { display: none; }
+      .overlay.solid { background: rgba(4, 10, 16, 0.78); backdrop-filter: blur(13px); -webkit-backdrop-filter: blur(13px); }
+      .panel {
+        width: 100%; max-width: 420px; max-height: calc(100dvh - 32px); overflow-y: auto;
+        background: var(--panel); border: 1px solid var(--panel-line); border-radius: 22px;
+        padding: 22px 20px 18px; text-align: center; box-shadow: var(--shadow);
+        backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+      }
+      .panel .maskSvg.big { width: 84px; height: auto; filter: drop-shadow(0 8px 14px rgba(0,0,0,0.5)); }
+      .panel h2 {
+        font-family: "Creepster", "Barlow Condensed", sans-serif; font-weight: 400;
+        font-size: 34px; margin: 8px 0 4px; letter-spacing: 0.02em; line-height: 1.05;
+        text-shadow: 2px 2px 0 rgba(143, 26, 32, 0.7);
+      }
+      .panel p { margin: 6px 0; font-size: 16px; line-height: 1.45; color: var(--ink); }
+      .panel p.dim { color: var(--muted); font-size: 14.5px; }
+      .winstats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 14px 0 4px; }
+      .bigbtn {
+        display: block; width: 100%; margin-top: 12px; padding: 12px 16px; font-size: 21px;
+        background: linear-gradient(180deg, #d6343c, var(--accent-dark)); color: #fff;
+        border: 1px solid rgba(255,255,255,0.25); box-shadow: 0 6px 0 rgba(0,0,0,0.35);
+      }
+      .ghostbtn {
+        display: block; width: 100%; margin-top: 9px; padding: 10px 16px; font-size: 19px;
+        background: var(--btn); color: var(--btn-ink); border: 1px solid var(--panel-line);
+      }
+      .rules { text-align: left; margin: 12px 0 4px; padding: 0; list-style: none; }
+      .rules li { display: flex; gap: 10px; align-items: flex-start; padding: 7px 0; font-size: 16px; line-height: 1.4; border-bottom: 1px solid var(--panel-line); }
+      .rules li:last-child { border-bottom: 0; }
+      .rules .dot {
+        flex: 0 0 auto; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center;
+        background: var(--accent); color: #fff; font-family: "Barlow Condensed", sans-serif; font-weight: 700; font-size: 15px; margin-top: 1px;
+      }
+      .tapbox {
+        margin-top: 12px; border: 1px dashed var(--panel-line); border-radius: 14px; padding: 10px 12px;
+        font-size: 15px; line-height: 1.55; text-align: left;
+      }
+      .loadingmask { animation: bob 0.9s ease-in-out infinite alternate; }
+      @keyframes bob { from { transform: translateY(0) rotate(-3deg);} to { transform: translateY(7px) rotate(3deg);} }
+
+      #toast {
+        position: fixed; left: 50%; bottom: calc(22px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        transform: translate(-50%, 16px); z-index: 30; max-width: min(92vw, 420px);
+        background: #12262f; color: #eef4ee; border: 1px solid rgba(168,216,200,0.35);
+        padding: 11px 16px; border-radius: 999px; font-size: 15px; font-weight: 600; text-align: center;
+        opacity: 0; pointer-events: none; transition: opacity 0.22s, transform 0.22s; box-shadow: var(--shadow);
+      }
+      #toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+      button:focus-visible, .toggle:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+      @media (prefers-reduced-motion: reduce) {
+        .fog, .loadingmask, .cell.conflict::after { animation: none; }
+        .cell.pop .maskSvg { animation: none; }
+        #toast { transition: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="scene" aria-hidden="true">
+      <div class="moon"></div>
+      <div class="fog"></div>
+      <svg class="pines" viewBox="0 0 1200 160" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path fill="currentColor" d="M10 150 L25.0 86 L40 150 Z M22.0 150 L28.0 150 L28.0 158 L22.0 158 Z M96 150 L117.5 49 L139 150 Z M114.5 150 L120.5 150 L120.5 158 L114.5 158 Z M182 150 L203.0 56 L224 150 Z M200.0 150 L206.0 150 L206.0 158 L200.0 158 Z M268 150 L288.5 63 L309 150 Z M285.5 150 L291.5 150 L291.5 158 L285.5 158 Z M354 150 L374.0 70 L394 150 Z M371.0 150 L377.0 150 L377.0 158 L371.0 158 Z M440 150 L459.5 77 L479 150 Z M456.5 150 L462.5 150 L462.5 158 L456.5 158 Z M526 150 L545.0 84 L564 150 Z M542.0 150 L548.0 150 L548.0 158 L542.0 158 Z M612 150 L630.5 47 L649 150 Z M627.5 150 L633.5 150 L633.5 158 L627.5 158 Z M698 150 L716.0 54 L734 150 Z M713.0 150 L719.0 150 L719.0 158 L713.0 158 Z M784 150 L801.5 61 L819 150 Z M798.5 150 L804.5 150 L804.5 158 L798.5 158 Z M870 150 L887.0 68 L904 150 Z M884.0 150 L890.0 150 L890.0 158 L884.0 158 Z M956 150 L972.5 75 L989 150 Z M969.5 150 L975.5 150 L975.5 158 L969.5 158 Z M1042 150 L1058.0 82 L1074 150 Z M1055.0 150 L1061.0 150 L1061.0 158 L1055.0 158 Z M1128 150 L1143.5 45 L1159 150 Z M1140.5 150 L1146.5 150 L1146.5 158 L1140.5 158 Z M0 160 L1200 160 L1200 148 Q900 136 600 144 Q300 152 0 142 Z" /></svg>
+    </div>
+
+    <main class="wrap">
+      <header>
+        <div class="brand">
+          <span id="brandMask" aria-hidden="true"></span>
+          <div>
+            <h1>Find the Jasons</h1>
+            <p>Camp Crystal Lake, after dark</p>
+          </div>
+        </div>
+        <div class="topbtns">
+          <button class="iconbtn" id="soundBtn" type="button" aria-label="Turn sound off" aria-pressed="true"></button>
+          <button class="iconbtn" id="pauseBtn" type="button" aria-label="Pause game"></button>
+        </div>
+      </header>
+
+      <section class="stats" aria-label="Game status">
+        <div class="pill"><span class="lab">Level</span><span class="val" id="statLevel">1</span></div>
+        <div class="pill"><span class="lab">Time</span><span class="val" id="statTime">0:00</span></div>
+        <div class="pill"><span class="lab">Jasons</span><span class="val" id="statMasks">0<span class="of">/6</span></span></div>
+        <div class="pill"><span class="lab">Hints</span><span class="val" id="statHints">0</span></div>
+      </section>
+
+      <div class="segmented" role="group" aria-label="Puzzle size">
+        <button type="button" data-size="6"><span class="nm">Easy</span><span class="sz">6 by 6</span></button>
+        <button type="button" data-size="7"><span class="nm">Medium</span><span class="sz">7 by 7</span></button>
+        <button type="button" data-size="8"><span class="nm">Hard</span><span class="sz">8 by 8</span></button>
+        <button type="button" data-size="9"><span class="nm">Nightmare</span><span class="sz">9 by 9</span></button>
+      </div>
+
+      <p class="rule">One Jason in every <b>row</b>, <b>column</b> and <b>colour</b>. Jasons can't touch, even at the corners.</p>
+
+      <div class="boardWrap">
+        <div id="board" role="grid" aria-label="Puzzle board"></div>
+        <div id="confetti" aria-hidden="true"></div>
+      </div>
+
+      <p id="message" aria-live="polite">Jason is hiding the masks…</p>
+
+      <div class="controls">
+        <button type="button" id="undoBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5 4 9l4 4"/><path d="M4 9h9a7 7 0 0 1 0 14h-3"/></svg>
+          Undo
+        </button>
+        <button type="button" id="hintBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 1 3.5 10.9c-.7.5-1 1.2-1 2.1h-5c0-.9-.3-1.6-1-2.1A6 6 0 0 1 12 3Z"/></svg>
+          Hint
+        </button>
+        <button type="button" id="clearBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          Clear
+        </button>
+        <button type="button" id="newBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 3v4h-4"/></svg>
+          New
+        </button>
+      </div>
+
+      <div class="subcontrols">
+        <button type="button" class="toggle" id="autoBtn" aria-pressed="true">
+          <span class="track" aria-hidden="true"></span> Auto ✕
+        </button>
+        <button type="button" class="howbtn" id="howBtn">How to play</button>
+      </div>
+
+      <footer>Tap once for ✕, tap again for Jason, drag to paint ✕s. A fan-made puzzle.</footer>
+    </main>
+
+    <div class="overlay solid" id="overlay" hidden>
+      <div class="panel" id="panel" role="dialog" aria-modal="true" aria-labelledby="panelTitle"></div>
+    </div>
+    <div id="toast" role="status" aria-live="polite"></div>
+
+    <script>
+      "use strict";
+
+      /* ---------- mask artwork (drawn, not a film still) ---------- */
+      function maskSVG(cls) {
+        return '<svg class="maskSvg ' + (cls || "") + '" viewBox="0 0 64 74" aria-hidden="true">' +
+          '<path d="M32 3 C47 3 57 15 57 31 C57 52 46 68 32 71 C18 68 7 52 7 31 C7 15 17 3 32 3 Z" fill="#f3efe4" stroke="#26262e" stroke-width="2.4"/>' +
+          '<path d="M32 7 L39 16 L32 20.5 L25 16 Z" fill="#c0272d"/>' +
+          '<path d="M11 40 L18 45 L11.5 50 Z" fill="#c0272d" opacity="0.9"/>' +
+          '<path d="M53 40 L46 45 L52.5 50 Z" fill="#c0272d" opacity="0.9"/>' +
+          '<ellipse cx="21.5" cy="31" rx="5.2" ry="6.8" fill="#14141c"/>' +
+          '<ellipse cx="42.5" cy="31" rx="5.2" ry="6.8" fill="#14141c"/>' +
+          '<circle cx="28" cy="42" r="1.7" fill="#4a4a52"/><circle cx="36" cy="42" r="1.7" fill="#4a4a52"/>' +
+          '<g fill="#55555e">' +
+          '<circle cx="23" cy="51" r="1.9"/><circle cx="29" cy="51" r="1.9"/><circle cx="35" cy="51" r="1.9"/><circle cx="41" cy="51" r="1.9"/>' +
+          '<circle cx="25.5" cy="57.5" r="1.9"/><circle cx="32" cy="57.5" r="1.9"/><circle cx="38.5" cy="57.5" r="1.9"/>' +
+          '<circle cx="28" cy="63.5" r="1.8"/><circle cx="36" cy="63.5" r="1.8"/>' +
+          '<circle cx="18" cy="17" r="1.6"/><circle cx="46" cy="17" r="1.6"/>' +
+          '<circle cx="15" cy="24" r="1.6"/><circle cx="49" cy="24" r="1.6"/>' +
+          '</g></svg>';
+      }
+      document.getElementById("brandMask").innerHTML = maskSVG("");
+
+      var ICON_SOUND_ON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z" fill="currentColor" stroke="none"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>';
+      var ICON_SOUND_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z" fill="currentColor" stroke="none"/><path d="m16 9 6 6M22 9l-6 6"/></svg>';
+      var ICON_PAUSE = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4.5" height="14" rx="1.4"/><rect x="13.5" y="5" width="4.5" height="14" rx="1.4"/></svg>';
+
+      /* ---------- puzzle generation ----------
+         One Jason per row, column and colour region, none touching.
+         We grow colour regions around a hidden solution, then keep
+         nudging region borders until that solution is the only one. */
+      function shuffle(a) {
+        for (var i = a.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var t = a[i]; a[i] = a[j]; a[j] = t;
+        }
+        return a;
+      }
+      function genPlacement(n) {
+        var sol = new Array(n).fill(-1), used = new Array(n).fill(false);
+        function bt(r) {
+          if (r === n) return true;
+          var cand = [];
+          for (var c = 0; c < n; c++) if (!used[c] && (r === 0 || Math.abs(c - sol[r - 1]) > 1)) cand.push(c);
+          shuffle(cand);
+          for (var k = 0; k < cand.length; k++) {
+            var c2 = cand[k];
+            sol[r] = c2; used[c2] = true;
+            if (bt(r + 1)) return true;
+            used[c2] = false; sol[r] = -1;
+          }
+          return false;
+        }
+        bt(0);
+        return sol;
+      }
+      function growRegions(n, sol) {
+        var region = new Array(n * n).fill(-1);
+        var sizes = new Array(n).fill(1);
+        var cap = Math.ceil(n * 1.5);
+        for (var r = 0; r < n; r++) region[r * n + sol[r]] = r;
+        var remaining = n * n - n;
+        var dirs = [[1,0],[-1,0],[0,1],[0,-1]];
+        while (remaining > 0) {
+          var opts = [];
+          for (var i = 0; i < n; i++) for (var j = 0; j < n; j++) {
+            if (region[i * n + j] !== -1) continue;
+            var seen = {};
+            for (var d = 0; d < 4; d++) {
+              var nr = i + dirs[d][0], nc = j + dirs[d][1];
+              if (nr >= 0 && nr < n && nc >= 0 && nc < n) {
+                var reg = region[nr * n + nc];
+                if (reg !== -1 && !seen[reg]) { seen[reg] = 1; opts.push([i, j, reg]); }
+              }
+            }
+          }
+          if (!opts.length) break;
+          var capped = opts.filter(function (o) { return sizes[o[2]] < cap; });
+          if (capped.length) opts = capped;
+          var pick = opts[Math.floor(Math.random() * opts.length)];
+          if (region[pick[0] * n + pick[1]] === -1) {
+            region[pick[0] * n + pick[1]] = pick[2];
+            sizes[pick[2]]++;
+            remaining--;
+          }
+        }
+        return region;
+      }
+      function findAlt(n, region, intended) {
+        var sol = new Array(n).fill(-1), result = null;
+        function bt(r, usedCol, usedReg, prevCol) {
+          if (result) return true;
+          if (r === n) {
+            for (var i = 0; i < n; i++) if (sol[i] !== intended[i]) { result = sol.slice(); return true; }
+            return false;
+          }
+          for (var c = 0; c < n; c++) {
+            if ((usedCol >> c) & 1) continue;
+            if (prevCol >= 0 && Math.abs(c - prevCol) <= 1) continue;
+            var reg = region[r * n + c];
+            if ((usedReg >> reg) & 1) continue;
+            sol[r] = c;
+            if (bt(r + 1, usedCol | (1 << c), usedReg | (1 << reg), c)) return true;
+            sol[r] = -1;
+          }
+          return false;
+        }
+        bt(0, 0, 0, -1);
+        return result;
+      }
+      function regionConnected(n, region, reg, excludeIdx) {
+        var count = 0, start = -1, i;
+        for (i = 0; i < n * n; i++) if (region[i] === reg && i !== excludeIdx) { count++; if (start < 0) start = i; }
+        if (!count) return false;
+        var seen = {}, stack = [start];
+        seen[start] = 1;
+        var dirs = [[1,0],[-1,0],[0,1],[0,-1]];
+        while (stack.length) {
+          var idx = stack.pop(), r = Math.floor(idx / n), c = idx % n;
+          for (var d = 0; d < 4; d++) {
+            var nr = r + dirs[d][0], nc = c + dirs[d][1];
+            if (nr >= 0 && nr < n && nc >= 0 && nc < n) {
+              var j = nr * n + nc;
+              if (region[j] === reg && j !== excludeIdx && !seen[j]) { seen[j] = 1; stack.push(j); }
+            }
+          }
+        }
+        return Object.keys(seen).length === count;
+      }
+      function generatePuzzle(n) {
+        var dirs = [[1,0],[-1,0],[0,1],[0,-1]];
+        for (var attempt = 0; attempt < 2000; attempt++) {
+          var sol = genPlacement(n);
+          var region = growRegions(n, sol);
+          var ok = true;
+          for (var it = 0; it < 300; it++) {
+            var alt = findAlt(n, region, sol);
+            if (!alt) {
+              var sizes = new Array(n).fill(0);
+              region.forEach(function (r) { sizes[r]++; });
+              var ones = sizes.filter(function (s) { return s === 1; }).length;
+              var mx = Math.max.apply(null, sizes);
+              if (ones <= 1 && mx <= Math.ceil(n * 2.1)) return { sol: sol, region: region };
+              ok = false; break;
+            }
+            var cands = [];
+            for (var r = 0; r < n; r++) if (alt[r] !== sol[r]) cands.push(r);
+            shuffle(cands);
+            var repaired = false;
+            for (var k = 0; k < cands.length && !repaired; k++) {
+              var rr = cands[k], cc = alt[rr], idx = rr * n + cc, old = region[idx];
+              if (!regionConnected(n, region, old, idx)) continue;
+              var neigh = [];
+              for (var d = 0; d < 4; d++) {
+                var nr = rr + dirs[d][0], nc = cc + dirs[d][1];
+                if (nr >= 0 && nr < n && nc >= 0 && nc < n) {
+                  var reg = region[nr * n + nc];
+                  if (reg !== old && neigh.indexOf(reg) === -1) neigh.push(reg);
+                }
+              }
+              if (!neigh.length) continue;
+              /* Hand the square to the smallest neighbouring colour so
+                 no one colour swallows half the board. */
+              var sizesNow = new Array(n).fill(0);
+              region.forEach(function (x) { sizesNow[x]++; });
+              shuffle(neigh);
+              neigh.sort(function (a, b) { return sizesNow[a] - sizesNow[b]; });
+              region[idx] = neigh[0];
+              repaired = true;
+            }
+            if (!repaired) { ok = false; break; }
+          }
+          if (!ok) continue;
+        }
+        /* Practically unreachable, but never leave the player with no board. */
+        var s2 = genPlacement(n);
+        return { sol: s2, region: growRegions(n, s2) };
+      }
+
+      /* ---------- colours ---------- */
+      var PALETTE = [
+        { hex: "#ef9a9a", name: "rose" },
+        { hex: "#f9c784", name: "sand" },
+        { hex: "#f2e07a", name: "butter" },
+        { hex: "#a8d8a8", name: "mint" },
+        { hex: "#7fc8bc", name: "teal" },
+        { hex: "#8ecae6", name: "sky" },
+        { hex: "#a3b8f0", name: "periwinkle" },
+        { hex: "#c3a6e8", name: "lavender" },
+        { hex: "#e8a2c8", name: "pink" }
+      ];
+      function hexRgb(hex) {
+        return [parseInt(hex.slice(1, 3), 16), parseInt(hex.slice(3, 5), 16), parseInt(hex.slice(5, 7), 16)];
+      }
+      function assignColours(n, region) {
+        var adj = [];
+        for (var i = 0; i < n; i++) adj.push({});
+        for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) {
+          var a = region[r * n + c];
+          if (r + 1 < n) { var b = region[(r + 1) * n + c]; if (a !== b) { adj[a][b] = 1; adj[b][a] = 1; } }
+          if (c + 1 < n) { var b2 = region[r * n + c + 1]; if (a !== b2) { adj[a][b2] = 1; adj[b2][a] = 1; } }
+        }
+        var order = [];
+        for (var k = 0; k < n; k++) order.push(k);
+        order.sort(function (x, y) { return Object.keys(adj[y]).length - Object.keys(adj[x]).length; });
+        var chosen = new Array(n).fill(-1);
+        var rgb = PALETTE.map(function (p) { return hexRgb(p.hex); });
+        var usedColours = {};
+        order.forEach(function (reg) {
+          var best = -1, bestScore = -1;
+          /* Every region gets its own colour, never reused: the rule is
+             one Jason per colour, so two regions sharing a colour would
+             make the board read as unsolvable. Among the colours still
+             free, pick the one furthest from its neighbours. */
+          var pool = shuffle(PALETTE.map(function (_, i) { return i; }))
+            .filter(function (ci) { return !usedColours[ci]; });
+          pool.forEach(function (ci) {
+            var minDist = 1e9;
+            Object.keys(adj[reg]).forEach(function (nb) {
+              var nc = chosen[Number(nb)];
+              if (nc === -1) return;
+              var dx = rgb[ci][0] - rgb[nc][0], dy = rgb[ci][1] - rgb[nc][1], dz = rgb[ci][2] - rgb[nc][2];
+              var dist = dx * dx + dy * dy + dz * dz;
+              if (dist < minDist) minDist = dist;
+            });
+            if (minDist > bestScore) { bestScore = minDist; best = ci; }
+          });
+          chosen[reg] = best;
+          usedColours[best] = 1;
+        });
+        return chosen.map(function (ci) { return PALETTE[ci]; });
+      }
+
+      /* ---------- state ---------- */
+      var boardEl = document.getElementById("board");
+      var messageEl = document.getElementById("message");
+      var overlayEl = document.getElementById("overlay");
+      var panelEl = document.getElementById("panel");
+      var toastEl = document.getElementById("toast");
+
+      var n = 6;
+      var region = [], solution = [], colours = [];
+      var grid = [];               /* 0 empty, 1 X, 2 Jason */
+      var hinted = {};             /* idx -> true */
+      var cells = [];
+      var level = 1, solvedCount = 0, hintsUsed = 0;
+      var autoX = true, soundOn = true;
+      var won = false, boardLocked = false;
+      var undoStack = [];
+      var lastPlaced = -1;
+
+      var elapsedBase = 0, timerStart = null, timerInt = null;
+      function elapsedMs() { return elapsedBase + (timerStart ? Date.now() - timerStart : 0); }
+      function fmtTime(ms) {
+        var s = Math.floor(ms / 1000);
+        var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+        var mm = h ? String(m).padStart(2, "0") : String(m);
+        return (h ? h + ":" : "") + mm + ":" + String(sec).padStart(2, "0");
+      }
+      function startTimer() {
+        if (timerStart || won) return;
+        timerStart = Date.now();
+        timerInt = setInterval(function () {
+          document.getElementById("statTime").textContent = fmtTime(elapsedMs());
+        }, 250);
+      }
+      function pauseTimer() {
+        if (!timerStart) return;
+        elapsedBase = elapsedMs();
+        timerStart = null;
+        clearInterval(timerInt);
+        document.getElementById("statTime").textContent = fmtTime(elapsedBase);
+      }
+      function resetTimer() {
+        pauseTimer();
+        elapsedBase = 0;
+        document.getElementById("statTime").textContent = "0:00";
+      }
+
+      /* ---------- sound ---------- */
+      var audioCtx = null;
+      function tone(freq, dur, type, gain, delay, slideTo) {
+        if (!soundOn) return;
+        try {
+          if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          if (audioCtx.state === "suspended") audioCtx.resume();
+          var t0 = audioCtx.currentTime + (delay || 0);
+          var osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+          osc.type = type || "sine";
+          osc.frequency.setValueAtTime(freq, t0);
+          if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, t0 + dur);
+          g.gain.setValueAtTime(gain || 0.05, t0);
+          g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+          osc.connect(g); g.connect(audioCtx.destination);
+          osc.start(t0); osc.stop(t0 + dur + 0.02);
+        } catch (e) { /* sound is a bonus, never a blocker */ }
+      }
+      function sfx(name) {
+        if (name === "x") tone(240, 0.06, "square", 0.025, 0, 170);
+        else if (name === "mask") { tone(96, 0.16, "sine", 0.11); tone(192, 0.1, "triangle", 0.05); }
+        else if (name === "clear") tone(170, 0.07, "sine", 0.04, 0, 120);
+        else if (name === "bad") tone(104, 0.2, "sawtooth", 0.045, 0, 82);
+        else if (name === "hint") { tone(660, 0.12, "sine", 0.05); tone(880, 0.16, "sine", 0.05, 0.1); }
+        else if (name === "win") {
+          tone(392, 0.34, "triangle", 0.07, 0);
+          tone(311, 0.34, "triangle", 0.07, 0.22);
+          tone(262, 0.4, "triangle", 0.07, 0.44);
+          tone(196, 0.7, "triangle", 0.08, 0.66);
+          tone(98, 0.9, "sine", 0.1, 0.66);
+        }
+      }
+
+      /* ---------- board build + render ---------- */
+      function buildBoard() {
+        boardEl.innerHTML = "";
+        boardEl.style.gridTemplateColumns = "repeat(" + n + ", 1fr)";
+        boardEl.style.gridTemplateRows = "repeat(" + n + ", 1fr)";
+        boardEl.style.setProperty("--n", n);
+        cells = [];
+        var dark = "rgba(24,20,32,0.88)", thin = "rgba(24,20,32,0.16)";
+        for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) {
+          (function (r, c) {
+            var idx = r * n + c, reg = region[idx];
+            var btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "cell";
+            btn.setAttribute("role", "gridcell");
+            btn.dataset.idx = idx;
+            btn.style.background = colours[reg].hex;
+            var shadows = [];
+            var topDiff = r === 0 || region[(r - 1) * n + c] !== reg;
+            var botDiff = r === n - 1 || region[(r + 1) * n + c] !== reg;
+            var leftDiff = c === 0 || region[r * n + c - 1] !== reg;
+            var rightDiff = c === n - 1 || region[r * n + c + 1] !== reg;
+            shadows.push("inset 0 " + (topDiff ? 3 : 1) + "px 0 " + (topDiff ? dark : thin));
+            shadows.push("inset 0 -" + (botDiff ? 3 : 1) + "px 0 " + (botDiff ? dark : thin));
+            shadows.push("inset " + (leftDiff ? 3 : 1) + "px 0 0 " + (leftDiff ? dark : thin));
+            shadows.push("inset -" + (rightDiff ? 3 : 1) + "px 0 0 " + (rightDiff ? dark : thin));
+            btn.style.boxShadow = shadows.join(", ");
+            boardEl.appendChild(btn);
+            cells.push(btn);
+          })(r, c);
+        }
+      }
+
+      function maskPositions() {
+        var out = [];
+        for (var i = 0; i < n * n; i++) if (grid[i] === 2) out.push(i);
+        return out;
+      }
+      function computeConflicts(masks) {
+        var bad = {}, reasons = {};
+        for (var a = 0; a < masks.length; a++) for (var b = a + 1; b < masks.length; b++) {
+          var i = masks[a], j = masks[b];
+          var ri = Math.floor(i / n), ci = i % n, rj = Math.floor(j / n), cj = j % n;
+          var reason = null;
+          if (Math.abs(ri - rj) <= 1 && Math.abs(ci - cj) <= 1) reason = "touching";
+          else if (ri === rj) reason = "row";
+          else if (ci === cj) reason = "column";
+          else if (region[i] === region[j]) reason = "colour";
+          if (reason) { bad[i] = 1; bad[j] = 1; reasons[reason] = 1; }
+        }
+        return { bad: bad, reasons: reasons };
+      }
+      function computeAutoX(masks) {
+        var auto = {};
+        if (!autoX) return auto;
+        masks.forEach(function (idx) {
+          var r = Math.floor(idx / n), c = idx % n, reg = region[idx];
+          for (var i = 0; i < n * n; i++) {
+            if (grid[i] !== 0) continue;
+            var ri = Math.floor(i / n), ci = i % n;
+            if (ri === r || ci === c || region[i] === reg ||
+                (Math.abs(ri - r) <= 1 && Math.abs(ci - c) <= 1)) auto[i] = 1;
+          }
+        });
+        return auto;
+      }
+
+      function render() {
+        var masks = maskPositions();
+        var conflicts = computeConflicts(masks);
+        var auto = computeAutoX(masks);
+        for (var i = 0; i < n * n; i++) {
+          var cell = cells[i];
+          if (!cell) continue;
+          var state = grid[i] === 2 ? "mask" : grid[i] === 1 ? "x" : auto[i] ? "autox" : "empty";
+          var sig = state + "|" + (conflicts.bad[i] ? "bad" : "") + "|" + (hinted[i] ? "hint" : "");
+          if (cell.dataset.sig !== sig) {
+            cell.dataset.sig = sig;
+            cell.innerHTML =
+              state === "mask" ? maskSVG("") :
+              state === "x" ? '<span class="xmark" aria-hidden="true">✕</span>' :
+              state === "autox" ? '<span class="xmark auto" aria-hidden="true">✕</span>' : "";
+            cell.classList.toggle("conflict", !!conflicts.bad[i]);
+            cell.classList.toggle("hinted", !!hinted[i] && grid[i] === 2);
+            var r = Math.floor(i / n) + 1, c = (i % n) + 1;
+            cell.setAttribute("aria-label",
+              "Row " + r + ", column " + c + ", " + colours[region[i]].name + " area, " +
+              (state === "mask" ? "Jason placed" : state === "x" ? "marked with an X" :
+               state === "autox" ? "ruled out" : "empty"));
+          }
+          cell.classList.toggle("pop", i === lastPlaced && grid[i] === 2);
+        }
+        document.getElementById("statLevel").textContent = level;
+        document.getElementById("statMasks").innerHTML = masks.length + '<span class="of">/' + n + "</span>";
+        document.getElementById("statHints").textContent = hintsUsed;
+        document.getElementById("undoBtn").disabled = undoStack.length === 0;
+        document.querySelectorAll(".segmented button").forEach(function (b) {
+          b.classList.toggle("on", Number(b.dataset.size) === n);
+          b.setAttribute("aria-pressed", Number(b.dataset.size) === n ? "true" : "false");
+        });
+
+        if (!won) {
+          var msg = "", cls = "";
+          if (conflicts.reasons.touching) { msg = "Two Jasons are touching. They need their space."; cls = "warn"; }
+          else if (conflicts.reasons.row) { msg = "Two Jasons share a row. One per row, remember."; cls = "warn"; }
+          else if (conflicts.reasons.column) { msg = "Two Jasons share a column. One per column."; cls = "warn"; }
+          else if (conflicts.reasons.colour) { msg = "Two Jasons share a colour. One per colour."; cls = "warn"; }
+          else if (masks.length === 0) msg = "Tap a square once for ✕, again to place Jason.";
+          else if (masks.length === n - 1) { msg = "One Jason left to find. He's close…"; cls = "good"; }
+          else msg = masks.length + " of " + n + " Jasons placed. Keep going.";
+          messageEl.textContent = msg;
+          messageEl.className = cls;
+        }
+        return { masks: masks, conflicts: conflicts };
+      }
+
+      /* ---------- moves ---------- */
+      function pushUndo() {
+        undoStack.push({ grid: grid.slice(), hinted: Object.assign({}, hinted), hints: hintsUsed });
+        if (undoStack.length > 120) undoStack.shift();
+      }
+      function afterMove(placedMask) {
+        var state = render();
+        if (placedMask && Object.keys(state.conflicts.bad).length) sfx("bad");
+        if (!won && state.masks.length === n && Object.keys(state.conflicts.bad).length === 0) {
+          won = true;
+          boardLocked = true;
+          solvedCount++;
+          pauseTimer();
+          messageEl.textContent = "You found every last one of them.";
+          messageEl.className = "good";
+          sfx("win");
+          confetti();
+          setTimeout(showWin, 650);
+        }
+      }
+      function cycleCell(idx) {
+        if (boardLocked) return;
+        pushUndo();
+        lastPlaced = -1;
+        if (grid[idx] === 0) { grid[idx] = 1; sfx("x"); }
+        else if (grid[idx] === 1) { grid[idx] = 2; lastPlaced = idx; sfx("mask"); }
+        else { grid[idx] = 0; delete hinted[idx]; sfx("clear"); }
+        afterMove(grid[idx] === 2);
+      }
+      function toggleMask(idx) {
+        if (boardLocked) return;
+        pushUndo();
+        lastPlaced = -1;
+        if (grid[idx] === 2) { grid[idx] = 0; delete hinted[idx]; sfx("clear"); }
+        else { grid[idx] = 2; lastPlaced = idx; sfx("mask"); }
+        afterMove(grid[idx] === 2);
+      }
+
+      var paintMode = false, paintPushed = false;
+      boardEl.addEventListener("pointerdown", function (e) {
+        var cell = e.target.closest(".cell");
+        if (!cell || boardLocked) return;
+        e.preventDefault();
+        var idx = Number(cell.dataset.idx);
+        try { cell.focus({ preventScroll: true }); } catch (err) {}
+        if (e.button === 2) { toggleMask(idx); return; }
+        if (e.button !== 0 && e.pointerType === "mouse") return;
+        paintMode = grid[idx] === 0;
+        paintPushed = false;
+        if (paintMode) {
+          pushUndo(); paintPushed = true;
+          grid[idx] = 1; lastPlaced = -1; sfx("x");
+          afterMove(false);
+        } else {
+          cycleCell(idx);
+        }
+      });
+      boardEl.addEventListener("pointermove", function (e) {
+        if (!paintMode || boardLocked) return;
+        var el = document.elementFromPoint(e.clientX, e.clientY);
+        var cell = el && el.closest ? el.closest(".cell") : null;
+        if (!cell) return;
+        var idx = Number(cell.dataset.idx);
+        if (grid[idx] === 0) { grid[idx] = 1; render(); }
+      });
+      function endPaint() { paintMode = false; paintPushed = false; }
+      window.addEventListener("pointerup", endPaint);
+      window.addEventListener("pointercancel", endPaint);
+      boardEl.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+      boardEl.addEventListener("click", function (e) {
+        if (e.detail !== 0) return; /* keyboard Enter/Space only; pointer handled above */
+        var cell = e.target.closest(".cell");
+        if (cell) cycleCell(Number(cell.dataset.idx));
+      });
+      boardEl.addEventListener("keydown", function (e) {
+        var cell = e.target.closest(".cell");
+        if (!cell) return;
+        var idx = Number(cell.dataset.idx), r = Math.floor(idx / n), c = idx % n, target = null;
+        if (e.key === "ArrowUp" && r > 0) target = idx - n;
+        else if (e.key === "ArrowDown" && r < n - 1) target = idx + n;
+        else if (e.key === "ArrowLeft" && c > 0) target = idx - 1;
+        else if (e.key === "ArrowRight" && c < n - 1) target = idx + 1;
+        if (target !== null) { e.preventDefault(); cells[target].focus(); }
+      });
+
+      /* ---------- controls ---------- */
+      document.getElementById("undoBtn").addEventListener("click", function () {
+        if (!undoStack.length || boardLocked) return;
+        var prev = undoStack.pop();
+        grid = prev.grid; hinted = prev.hinted; hintsUsed = prev.hints; lastPlaced = -1;
+        sfx("clear");
+        render();
+      });
+      document.getElementById("clearBtn").addEventListener("click", function () {
+        if (boardLocked) return;
+        if (grid.every(function (v) { return v === 0; })) { toast("Board's already clear."); return; }
+        pushUndo();
+        grid = new Array(n * n).fill(0);
+        hinted = {}; lastPlaced = -1;
+        sfx("clear");
+        render();
+        toast("Cleared. Undo brings it all back if that was a mistake.");
+      });
+      document.getElementById("hintBtn").addEventListener("click", function () {
+        if (boardLocked || won) return;
+        var missing = [];
+        for (var r = 0; r < n; r++) {
+          var idx = r * n + solution[r];
+          if (grid[idx] !== 2) missing.push(idx);
+        }
+        if (!missing.length) return;
+        var pick = missing[Math.floor(Math.random() * missing.length)];
+        pushUndo();
+        /* Remove any Jason that would clash with the hinted one. */
+        var pr = Math.floor(pick / n), pc = pick % n, preg = region[pick];
+        for (var i = 0; i < n * n; i++) {
+          if (grid[i] !== 2 || i === pick) continue;
+          var ri = Math.floor(i / n), ci = i % n;
+          if (ri === pr || ci === pc || region[i] === preg ||
+              (Math.abs(ri - pr) <= 1 && Math.abs(ci - pc) <= 1)) {
+            grid[i] = 0; delete hinted[i];
+          }
+        }
+        grid[pick] = 2;
+        hinted[pick] = 1;
+        hintsUsed++;
+        lastPlaced = pick;
+        sfx("hint");
+        afterMove(true);
+        if (!won) toast("There's one. The gold ring marks the hint.");
+      });
+
+      var autoBtn = document.getElementById("autoBtn");
+      autoBtn.addEventListener("click", function () {
+        autoX = !autoX;
+        autoBtn.setAttribute("aria-pressed", autoX ? "true" : "false");
+        render();
+        toast(autoX ? "Auto ✕ on. Ruled-out squares mark themselves." : "Auto ✕ off. You're on your own out there.");
+      });
+
+      var soundBtn = document.getElementById("soundBtn");
+      function renderSoundBtn() {
+        soundBtn.innerHTML = soundOn ? ICON_SOUND_ON : ICON_SOUND_OFF;
+        soundBtn.setAttribute("aria-pressed", soundOn ? "true" : "false");
+        soundBtn.setAttribute("aria-label", soundOn ? "Turn sound off" : "Turn sound on");
+      }
+      soundBtn.addEventListener("click", function () {
+        soundOn = !soundOn;
+        renderSoundBtn();
+        if (soundOn) sfx("hint");
+      });
+      renderSoundBtn();
+      document.getElementById("pauseBtn").innerHTML = ICON_PAUSE;
+      document.getElementById("pauseBtn").addEventListener("click", showPause);
+      document.getElementById("howBtn").addEventListener("click", function () { showHow(false); });
+
+      function hasProgress() { return grid.some(function (v) { return v !== 0; }); }
+
+      document.getElementById("newBtn").addEventListener("click", function () {
+        if (hasProgress() && !won) {
+          showConfirm("Start a new puzzle?", "This board will be gone and Jason will hide somewhere new.",
+            "Yes, new puzzle", function () { startPuzzle(n); });
+        } else startPuzzle(n);
+      });
+      document.querySelectorAll(".segmented button").forEach(function (b) {
+        b.addEventListener("click", function () {
+          var size = Number(b.dataset.size);
+          if (size === n && !won) { toast("You're already on " + n + " by " + n + ". Tap New for a fresh board."); return; }
+          var names = { 6: "Easy", 7: "Medium", 8: "Hard", 9: "Nightmare" };
+          if (hasProgress() && !won) {
+            showConfirm("Switch to " + names[size] + "?", "This board will be gone. Jason hides " + size + " masks on " + names[size] + ".",
+              "Yes, switch", function () { startPuzzle(size); });
+          } else startPuzzle(size);
+        });
+      });
+
+      /* ---------- overlays ---------- */
+      var overlayKind = null;
+      function openOverlay(html, kind, solid) {
+        overlayKind = kind;
+        panelEl.innerHTML = html;
+        overlayEl.className = "overlay" + (solid ? " solid" : "");
+        overlayEl.hidden = false;
+        pauseTimer();
+        var first = panelEl.querySelector("button");
+        if (first) setTimeout(function () { first.focus(); }, 30);
+      }
+      function closeOverlay() {
+        overlayEl.hidden = true;
+        panelEl.innerHTML = "";
+        overlayKind = null;
+        if (!won) startTimer();
+      }
+      overlayEl.addEventListener("pointerdown", function (e) {
+        if (e.target === overlayEl && overlayKind !== "loading") closeOverlay();
+      });
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && !overlayEl.hidden && overlayKind !== "loading") closeOverlay();
+      });
+      function wire(id, fn) {
+        var el = document.getElementById(id);
+        if (el) el.addEventListener("click", fn);
+      }
+
+      function showLoading() {
+        openOverlay(
+          maskSVG("big loadingmask") +
+          '<h2 id="panelTitle">He\'s hiding…</h2>' +
+          '<p class="dim">Jason is picking his spots around the camp.</p>',
+          "loading", true);
+      }
+      function showPause() {
+        if (won) { showWin(); return; }
+        openOverlay(
+          maskSVG("big") +
+          '<h2 id="panelTitle">Paused</h2>' +
+          '<p>Jason is catching his breath by the lake.</p>' +
+          '<p class="dim">Level ' + level + ' · ' + n + ' by ' + n + ' · ' + fmtTime(elapsedMs()) +
+            ' · ' + solvedCount + ' solved this session</p>' +
+          '<button type="button" class="bigbtn" id="ovResume">Keep playing</button>' +
+          '<button type="button" class="ghostbtn" id="ovRestart">Restart this puzzle</button>' +
+          '<button type="button" class="ghostbtn" id="ovHow">How to play</button>' +
+          '<button type="button" class="ghostbtn" id="ovCopy">Copy my progress</button>',
+          "pause", true);
+        wire("ovResume", closeOverlay);
+        wire("ovRestart", function () {
+          grid = new Array(n * n).fill(0);
+          hinted = {}; undoStack = []; hintsUsed = 0; lastPlaced = -1;
+          resetTimer(); closeOverlay(); render();
+          toast("Fresh start. Same hiding spots.");
+        });
+        wire("ovHow", function () { showHow(true); });
+        wire("ovCopy", function () { copyResult(false); });
+      }
+      function showHow(fromPause) {
+        openOverlay(
+          '<h2 id="panelTitle">How to play</h2>' +
+          '<p>Jason is hiding all over camp. Find every mask.</p>' +
+          '<ul class="rules">' +
+          '<li><span class="dot">1</span><span>Exactly <b>one Jason in every row</b>.</span></li>' +
+          '<li><span class="dot">2</span><span>Exactly <b>one Jason in every column</b>.</span></li>' +
+          '<li><span class="dot">3</span><span>Exactly <b>one Jason in every colour</b>.</span></li>' +
+          '<li><span class="dot">4</span><span><b>No two Jasons can touch</b>, not even at the corners.</span></li>' +
+          '</ul>' +
+          '<div class="tapbox">' +
+          '<b>Tap once</b> puts an ✕ where Jason can\'t be.<br>' +
+          '<b>Tap again</b> places Jason. <b>Tap again</b> clears the square.<br>' +
+          '<b>Drag</b> to paint ✕s. Right-click places Jason straight away.<br>' +
+          'Tip: start with the smallest colour. It has the fewest hiding spots.' +
+          '</div>' +
+          '<button type="button" class="bigbtn" id="ovClose">' + (fromPause ? "Back" : "Start playing") + '</button>',
+          "how", true);
+        wire("ovClose", function () { if (fromPause) showPause(); else closeOverlay(); });
+      }
+      function showConfirm(title, text, yesLabel, onYes) {
+        openOverlay(
+          maskSVG("big") +
+          '<h2 id="panelTitle">' + title + '</h2>' +
+          '<p>' + text + '</p>' +
+          '<button type="button" class="bigbtn" id="ovYes">' + yesLabel + '</button>' +
+          '<button type="button" class="ghostbtn" id="ovNo">Keep playing</button>',
+          "confirm", true);
+        wire("ovYes", function () { closeOverlay(); onYes(); });
+        wire("ovNo", closeOverlay);
+      }
+      function targetSizeForLevel(lv) {
+        if (lv <= 2) return 6;
+        if (lv <= 4) return 7;
+        if (lv <= 7) return 8;
+        return 9;
+      }
+      function showWin() {
+        var nextSize = Math.max(n, targetSizeForLevel(level + 1));
+        var sizeNote = nextSize > n
+          ? '<p class="dim">Level ' + (level + 1) + ' steps up to ' + nextSize + ' by ' + nextSize + '. More masks in the dark.</p>'
+          : "";
+        openOverlay(
+          maskSVG("big") +
+          '<h2 id="panelTitle">You found them all</h2>' +
+          '<p>Every mask accounted for. The camp can sleep tonight.</p>' +
+          '<div class="winstats">' +
+          '<div class="pill"><span class="lab">Level</span><span class="val">' + level + '</span></div>' +
+          '<div class="pill"><span class="lab">Time</span><span class="val">' + fmtTime(elapsedMs()) + '</span></div>' +
+          '<div class="pill"><span class="lab">Hints</span><span class="val">' + hintsUsed + '</span></div>' +
+          '</div>' + sizeNote +
+          '<button type="button" class="bigbtn" id="ovNext">Next level</button>' +
+          '<button type="button" class="ghostbtn" id="ovCopy">Copy result for friends</button>' +
+          '<button type="button" class="ghostbtn" id="ovLook">Look at the board</button>',
+          "win", false);
+        wire("ovNext", function () {
+          level++;
+          startPuzzle(Math.max(n, targetSizeForLevel(level)));
+        });
+        wire("ovCopy", function () { copyResult(true); });
+        wire("ovLook", closeOverlay);
+      }
+
+      /* ---------- copy + toast + confetti ---------- */
+      var toastTimer = null;
+      function toast(text) {
+        toastEl.textContent = text;
+        toastEl.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { toastEl.classList.remove("show"); }, 3200);
+      }
+      function copyResult(finished) {
+        var masks = maskPositions().length;
+        var text = finished
+          ? "🔪 Jason Voorhees Puzzle: Level " + level + " (" + n + "x" + n + ") solved in " +
+            fmtTime(elapsedMs()) + " with " + hintsUsed + (hintsUsed === 1 ? " hint" : " hints") +
+            ". One Jason in every row, column and colour, and none of them touching. Think you can beat that?"
+          : "🔪 Jason Voorhees Puzzle: I'm on Level " + level + " (" + n + "x" + n + "), " +
+            masks + " of " + n + " Jasons found in " + fmtTime(elapsedMs()) +
+            ". One in every row, column and colour, none of them touching. Have a go and see if you can finish it.";
+        function done() { toast("Copied. Paste it to your friends and challenge them."); }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done, function () { fallbackCopy(text, done); });
+        } else fallbackCopy(text, done);
+      }
+      function fallbackCopy(text, done) {
+        var ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed"; ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand("copy"); done(); }
+        catch (e) { toast("Copy didn't work here. Screenshot your time instead."); }
+        document.body.removeChild(ta);
+      }
+      function confetti() {
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        var host = document.getElementById("confetti");
+        host.innerHTML = "";
+        var cols = ["#c0272d", "#f2c14e", "#f3efe4", "#7fc8bc", "#8ecae6"];
+        for (var i = 0; i < 42; i++) {
+          var bit = document.createElement("span");
+          bit.className = "confetti-bit";
+          var w = 5 + Math.random() * 6;
+          bit.style.left = Math.random() * 100 + "%";
+          bit.style.width = w + "px";
+          bit.style.height = (w * (0.5 + Math.random())) + "px";
+          bit.style.background = cols[i % cols.length];
+          bit.style.animationDuration = 1.5 + Math.random() * 1.4 + "s";
+          bit.style.animationDelay = Math.random() * 0.35 + "s";
+          host.appendChild(bit);
+        }
+        setTimeout(function () { host.innerHTML = ""; }, 3600);
+      }
+
+      /* ---------- start ---------- */
+      function startPuzzle(size) {
+        n = size;
+        showLoading();
+        setTimeout(function () {
+          var puzzle = generatePuzzle(n);
+          solution = puzzle.sol;
+          region = puzzle.region;
+          colours = assignColours(n, region);
+          grid = new Array(n * n).fill(0);
+          hinted = {}; undoStack = []; hintsUsed = 0; lastPlaced = -1;
+          won = false; boardLocked = false;
+          buildBoard();
+          resetTimer();
+          closeOverlay();
+          render();
+          startTimer();
+        }, 40);
+      }
+      startPuzzle(6);
+    </script>
+  </body>
+</html>
