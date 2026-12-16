@@ -120,27 +120,90 @@ h1,h2{font-family:"DM Serif Display",Georgia,serif; font-weight:400; margin:0; l
 .tab.on{background:var(--teal); border-color:var(--teal-d); color:#fff}
 .tab .dot{display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--mustard); margin-left:4px; vertical-align:2px; animation:pulse 1s infinite}
 @keyframes pulse{50%{transform:scale(1.5)}}
-.scene{position:relative; border-radius:18px; overflow:hidden; box-shadow:var(--shadow); border:3px solid #fff6; flex:0 0 auto; height:min(302px,44dvh); min-height:252px}
+.scene{position:relative; border-radius:18px; overflow:hidden; box-shadow:var(--shadow); border:3px solid #fff6; flex:0 0 auto; aspect-ratio:400/360; background:#f2ddba}
 .scene svg{width:100%; height:100%; display:block}
-/* searchable objects: the clue is hidden among these, never handed over */
-.hint-area{position:absolute; z-index:1; background:#e0a32e38; border:3px dashed #e0a32e; border-radius:14px; pointer-events:none}
+.scene .tap-tip{position:absolute; left:50%; bottom:8px; transform:translateX(-50%); z-index:4; pointer-events:none;
+  background:#2b1a0ee6; color:#ffeeda; font-size:12.5px; font-weight:900; padding:6px 14px; border-radius:999px; white-space:nowrap;
+  box-shadow:0 4px 14px #0006; animation:tipBob 1.6s ease-in-out infinite}
+@keyframes tipBob{50%{transform:translate(-50%,-4px)}}
+/* searchable objects live inside the picture: tap the drawer, door, cushion
+   or rug itself and it physically opens. No labelled buttons. */
+.hint-area{position:absolute; z-index:1; background:#e0a32e2e; border:3px dashed #e0a32e; border-radius:14px; pointer-events:none}
 .hint-area span{position:absolute; top:4px; left:50%; transform:translateX(-50%); background:#2b1a0ee6; color:#ffd98a;
   font-size:10px; font-weight:900; letter-spacing:.08em; text-transform:uppercase; padding:2px 8px; border-radius:999px; white-space:nowrap}
-.spot{position:absolute; z-index:3; width:82px; min-height:46px; margin:-23px 0 0 -41px; padding:4px 3px 3px;
-  background:#fff7eadd; border:2px solid #c9a876; border-radius:13px; color:#33231a; line-height:1.08;
-  box-shadow:0 3px 9px #0005; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px}
-.spot b{font-size:17px; line-height:1}
-.spot span{font-size:10px; font-weight:900}
-.spot small{font-size:9px; font-weight:900; color:var(--rust); letter-spacing:2px; line-height:1}
-.spot:active{transform:scale(.94)}
-.spot.part{background:#ffe9bdf2}
-.spot.done{opacity:.52; filter:grayscale(.55)}
-.spot.found{opacity:1; filter:none; border-color:var(--good); background:#dff5e6f2}
-.spot.hinted{border-color:var(--mustard); animation:spotPulse 1s infinite}
-@keyframes spotPulse{50%{box-shadow:0 0 0 5px #e0a32e88, 0 3px 9px #0005}}
-.spot.acted{animation:wiggle .45s ease}
-@keyframes wiggle{0%{transform:rotate(0) scale(1)}25%{transform:rotate(-4deg) scale(1.12)}55%{transform:rotate(4deg) scale(1.08)}100%{transform:none}}
-@media (max-width:380px){ .spot{width:74px; margin-left:-37px} .spot span{font-size:9.5px} }
+.obj{cursor:pointer; outline:none}
+.obj .hit{fill:transparent; stroke:transparent; stroke-width:3; stroke-dasharray:7 6; transition:fill .2s, stroke .2s}
+.obj:hover .hit,.obj:focus-visible .hit{fill:#ffffff2b; stroke:#ffffffcc}
+.obj:active .hit{fill:#ffffff40}
+.obj.hinted .hit{fill:#e0a32e30; stroke:#e0a32e; animation:hintDash 1s linear infinite}
+@keyframes hintDash{to{stroke-dashoffset:-26}}
+.obj .moving{transition:transform .68s cubic-bezier(.34,1.35,.64,1); transform-box:fill-box; will-change:transform}
+.obj .o-tl{transform-origin:0 0}.obj .o-tr{transform-origin:100% 0}
+.obj .o-bl{transform-origin:0 100%}.obj .o-br{transform-origin:100% 100%}
+.obj .o-tc{transform-origin:50% 0}.obj .o-bc{transform-origin:50% 100%}
+.obj .o-ml{transform-origin:0 50%}.obj .o-mr{transform-origin:100% 50%}
+.obj .o-c{transform-origin:50% 50%}
+/* how each kind of thing opens, in stages as you keep tapping it */
+.obj.s1 .m-up{transform:translateY(-8px) rotate(-3deg)}
+.obj.s2 .m-up{transform:translateY(-16px) rotate(-6deg)}
+.obj.done .m-up{transform:translateY(-26px) rotate(-10deg)}
+.obj.s1 .m-lid{transform:rotate(-10deg) translateY(-2px)}
+.obj.s2 .m-lid{transform:rotate(-20deg) translateY(-4px)}
+.obj.done .m-lid{transform:rotate(-37deg) translateY(-7px)}
+.obj.s1 .m-drawer{transform:translateY(9px) scale(1.03)}
+.obj.s2 .m-drawer{transform:translateY(18px) scale(1.06)}
+.obj.done .m-drawer{transform:translateY(30px) scale(1.1)}
+.obj.s1 .m-doorl{transform:scaleX(.7) skewY(-3deg)}
+.obj.s2 .m-doorl{transform:scaleX(.42) skewY(-5deg)}
+.obj.done .m-doorl{transform:scaleX(.15) skewY(-8deg)}
+.obj.s1 .m-doorr{transform:scaleX(.7) skewY(3deg)}
+.obj.s2 .m-doorr{transform:scaleX(.42) skewY(5deg)}
+.obj.done .m-doorr{transform:scaleX(.15) skewY(8deg)}
+.obj.s1 .m-left{transform:translateX(-11px)}
+.obj.s2 .m-left{transform:translateX(-22px)}
+.obj.done .m-left{transform:translateX(-36px)}
+.obj.s1 .m-right{transform:translateX(11px)}
+.obj.s2 .m-right{transform:translateX(22px)}
+.obj.done .m-right{transform:translateX(46px)}
+.obj.s1 .m-partl{transform:translateX(-8px) rotate(-5deg)}
+.obj.s2 .m-partl{transform:translateX(-16px) rotate(-10deg)}
+.obj.done .m-partl{transform:translateX(-27px) rotate(-16deg)}
+.obj.s1 .m-partr{transform:translateX(8px) rotate(5deg)}
+.obj.s2 .m-partr{transform:translateX(16px) rotate(10deg)}
+.obj.done .m-partr{transform:translateX(27px) rotate(16deg)}
+.obj.s1 .m-blind{transform:scaleY(.78)}
+.obj.s2 .m-blind{transform:scaleY(.52)}
+.obj.done .m-blind{transform:scaleY(.26)}
+.obj.s1 .m-roll{transform:rotate(-9deg) translateY(-4px)}
+.obj.s2 .m-roll{transform:rotate(-19deg) translateY(-8px)}
+.obj.done .m-roll{transform:rotate(-32deg) translateY(-13px) scaleX(.82)}
+.obj.s1 .m-swing{transform:rotate(7deg)}
+.obj.s2 .m-swing{transform:rotate(-11deg) translateX(-14px)}
+.obj.done .m-swing{transform:rotate(-19deg) translate(-38px,-8px)}
+.obj.s1 .m-pumpkin{transform:translate(9px,2px) rotate(11deg)}
+.obj.s2 .m-pumpkin{transform:translate(19px,4px) rotate(24deg)}
+.obj.done .m-pumpkin{transform:translate(33px,7px) rotate(42deg)}
+.obj.s1 .m-shake{transform:rotate(3deg) translateY(-4px)}
+.obj.s2 .m-shake{transform:rotate(-4deg) translateY(-9px)}
+.obj.done .m-shake{transform:rotate(6deg) translateY(-16px)}
+/* what is inside only shows once the thing is properly open */
+.obj .contents,.obj .glimpse,.obj .clue-pop,.obj .check{transform-box:fill-box; transform-origin:center; pointer-events:none}
+.obj .contents{opacity:0; transform:translateY(7px) scale(.88); transition:opacity .45s ease .3s, transform .45s ease .3s}
+.obj.almost.promising .contents{opacity:.15; transform:translateY(3px) scale(.95); transition-delay:.15s}
+.obj.done .contents{opacity:1; transform:none}
+.obj .glimpse{opacity:0; transition:opacity .4s ease .25s}
+.obj.almost.promising .glimpse{opacity:1}
+.obj.done .glimpse{opacity:0; transition-delay:0s}
+.obj .clue-pop{opacity:0; transform:scale(.4) translateY(10px); transition:opacity .4s ease .38s, transform .55s cubic-bezier(.34,1.6,.64,1) .38s}
+.obj.done .clue-pop{opacity:1; transform:none}
+.obj .clue-pop .spark{animation:sparkle 1.1s ease-in-out infinite}
+@keyframes sparkle{50%{opacity:.25}}
+.obj .check{opacity:0; transform:scale(.4); transition:opacity .35s ease .45s, transform .35s ease .45s}
+.obj.done .check{opacity:.92; transform:none}
+.obj.done .shade{opacity:.35}
+.obj.shake{animation:objShake .45s ease; transform-box:fill-box; transform-origin:center}
+@keyframes objShake{25%{transform:rotate(-2.5deg)}55%{transform:rotate(2.5deg)}80%{transform:rotate(-1.2deg)}}
+@media (prefers-reduced-motion: reduce){ .obj .moving,.obj .contents,.obj .clue-pop{transition-duration:.01ms !important; transition-delay:0s !important} }
 /* Rory's notebook comparison grid */
 .screen .notebook{overflow:visible; flex:0 0 auto}
 .nb-grid{display:grid; grid-template-columns:64px 1fr 1fr 1fr; gap:4px; margin-top:4px}
@@ -260,108 +323,144 @@ var FLAVOUR = {
 
 /* Every location is a proper search scene: 8 objects, most need opening /
    moving / lifting before you know whether anything is hidden there. */
+/* Every location is a drawn scene you search with your finger: tap the
+   actual drawer, door, cushion, rug or book in the picture and it opens.
+   cx/cy = where the thing sits in the 400x360 scene, kind = how it is
+   drawn and how it moves, contents = the decoy junk revealed inside. */
 var SEARCH_OBJECTS = {
   square:[
-    {label:"Noticeboard", icon:"📌", x:13, y:24, actions:["Read the notices","Lift the flyers","Check behind the board"],
+    {label:"Noticeboard", kind:"board", cx:54, cy:96, c1:"#8a5a3a", c2:"#f2e3c4", contents:"papers",
+     actions:["Read the notices","Lift the flyers","Check behind the board"],
      mid:"Knitting circle, lost cat (found), pie judging at noon. Nothing tucked here yet.",
      decoy:"Just a flyer for Kirk's latest business. He is now a professional pumpkin polisher."},
-    {label:"Bunting", icon:"🎏", x:38, y:20, actions:["Reach up to the bunting","Untie a flag","Shake the string"],
+    {label:"Bunting", kind:"bunting", cx:150, cy:78, contents:"ribbon",
+     actions:["Reach up to the bunting","Untie a flag","Shake the string"],
      mid:"The flags flap. Somewhere, Taylor is sensing a permit violation.",
      decoy:"Nothing but flags and one very confused bee."},
-    {label:"Town sign", icon:"🪧", x:63, y:24, actions:["Check behind the sign","Wiggle the post","Look in the flowerpot"],
+    {label:"Town sign", kind:"sign", cx:250, cy:98, contents:"keys",
+     actions:["Check behind the sign","Wiggle the post","Look in the flowerpot"],
      mid:"Welcome to Stars Hollow. Population: suspects.",
      decoy:"A spare key labelled 'gazebo'. Not evidence, but very Stars Hollow."},
-    {label:"Tree hollow", icon:"🌳", x:87, y:26, actions:["Peek in the hollow","Reach in carefully","Feel around inside"],
+    {label:"Tree hollow", kind:"tree", cx:346, cy:100, contents:"acorns",
+     actions:["Peek in the hollow","Reach in carefully","Feel around inside"],
      mid:"Dark in there. Rory is doing the brave face. Lorelai is doing the brave noises.",
      decoy:"Acorns. So many acorns. A squirrel is now giving you a look."},
-    {label:"Gazebo bench", icon:"🪑", x:13, y:72, actions:["Look under the bench","Move the cushion","Reach behind the slats"],
+    {label:"Gazebo bench", kind:"bench", cx:54, cy:272, c1:"#5a3a26", c2:"#b5502a", contents:"papers",
+     actions:["Look under the bench","Move the cushion","Reach behind the slats"],
      mid:"Crumbs and a forgotten programme from the last town meeting.",
      decoy:"A love note carved underneath. Sweet, but not evidence."},
-    {label:"Flower bed", icon:"🌷", x:38, y:78, actions:["Part the flowers","Dig gently in the soil","Move the fallen leaves"],
+    {label:"Flower bed", kind:"flowers", cx:150, cy:282, contents:"toys",
+     actions:["Part the flowers","Dig gently in the soil","Move the fallen leaves"],
      mid:"Soil, petals, and the smell of autumn. Keep looking.",
      decoy:"A buried toy dinosaur. Some kid is going to be thrilled one day."},
-    {label:"Gazebo steps", icon:"🪜", x:63, y:76, actions:["Check the loose step","Lift the step board","Reach underneath"],
+    {label:"Gazebo steps", kind:"steps", cx:250, cy:276, contents:"mitten",
+     actions:["Check the loose step","Lift the step board","Reach underneath"],
      mid:"The board creaks. Very mysterious. Very creaky.",
      decoy:"A lost mitten and three bottle caps. The gazebo keeps secrets, just not this one."},
-    {label:"Pumpkin pile", icon:"🎃", x:87, y:72, actions:["Move the small pumpkins","Look behind the big one","Roll the biggest pumpkin"],
+    {label:"Pumpkin pile", kind:"pumpkins", cx:346, cy:276, contents:"ribbon",
+     actions:["Move the small pumpkins","Look behind the big one","Roll the biggest pumpkin"],
      mid:"Pumpkins everywhere. This town does not do things by halves.",
      decoy:"A prize ribbon from last year, wedged underneath. Not the clue."}
   ],
   diner:[
-    {label:"Window blinds", icon:"🪟", x:13, y:26, actions:["Peek through the blinds","Lift the blinds","Check the windowsill"],
+    {label:"Window blinds", kind:"blinds", cx:54, cy:100, contents:"cups",
+     actions:["Peek through the blinds","Lift the blinds","Check the windowsill"],
      mid:"The whole town square, going about its business. Suspiciously normal.",
      decoy:"A coffee ring on the sill, shaped almost like a clue. Almost."},
-    {label:"Coffee pot", icon:"☕", x:38, y:22, actions:["Pour a coffee","Lift the coffee pot","Look under the warmer"],
+    {label:"Coffee pot", kind:"coffeepot", cx:150, cy:104, contents:"cups",
+     actions:["Pour a coffee","Lift the coffee pot","Look under the warmer"],
      mid:"Coffee poured. Priorities intact. Now, underneath...",
      decoy:"Nothing but a warm ring and the will to keep investigating."},
-    {label:"Pie case", icon:"🥧", x:63, y:30, actions:["Lift the pie-case lid","Look behind the blueberry pie","Check under the cake stand"],
+    {label:"Pie case", kind:"piecase", cx:250, cy:106, contents:"pie",
+     actions:["Lift the pie-case lid","Look behind the blueberry pie","Check under the cake stand"],
      mid:"Pie. Glorious pie. Focus, detective, focus.",
      decoy:"A slice with someone's name on it. Literally. In icing. Not evidence."},
-    {label:"Menu board", icon:"📋", x:87, y:24, actions:["Read the menu","Take the menu down","Look behind the board"],
-     mid:"Coffee, pie, more coffee. A menu after Lorelai's own heart.",
-     decoy:"An old menu from five years ago. The prices were lower. The coffee was the same."},
-    {label:"Counter drawer", icon:"🗄️", x:13, y:72, actions:["Open the counter drawer","Rummage under the menus","Empty the drawer"],
-     mid:"Menus, ketchup packets, a pen that definitely does not work.",
-     decoy:"Luke's spare cap and a mountain of receipts. No clue."},
-    {label:"Under the table", icon:"🪑", x:38, y:76, actions:["Crouch under the table","Check the table leg","Feel under the tabletop"],
-     mid:"Crumbs. A dropped sugar packet. Detective work is glamorous.",
-     decoy:"Someone's homework, abandoned mid-equation. Relatable, not evidence."},
-    {label:"Fridge", icon:"🧊", x:63, y:72, actions:["Open the fridge","Move the milk carton","Look behind the leftovers"],
+    {label:"Fridge", kind:"fridge", cx:346, cy:122, contents:"food",
+     actions:["Open the fridge","Move the milk carton","Look behind the leftovers"],
      mid:"Milk, eggs, and a tub labelled 'DO NOT TOUCH - LUKE'. Tempting.",
      decoy:"Leftovers from Tuesday. The mystery deepens, but not in a useful way."},
-    {label:"Booth cushion", icon:"🛋️", x:87, y:74, actions:["Lift the booth cushion","Feel down the side","Check behind the backrest"],
+    {label:"Counter drawer", kind:"drawer", cx:54, cy:272, c1:"#1f6f6b", c2:"#174f4c", contents:"papers",
+     actions:["Open the counter drawer","Rummage under the menus","Empty the drawer"],
+     mid:"Menus, ketchup packets, a pen that definitely does not work.",
+     decoy:"Luke's spare cap and a mountain of receipts. No clue."},
+    {label:"Under the table", kind:"table", cx:150, cy:276, c1:"#fff4e0", c2:"#b5502a", contents:"papers",
+     actions:["Crouch under the table","Check the table leg","Feel under the tabletop"],
+     mid:"Crumbs. A dropped sugar packet. Detective work is glamorous.",
+     decoy:"Someone's homework, abandoned mid-equation. Relatable, not evidence."},
+    {label:"Counter cupboard", kind:"cupboard", cx:250, cy:272, c1:"#1f6f6b", c2:"#174f4c", contents:"jars",
+     actions:["Open the cupboard doors","Move the jars and tins","Look at the back of the cupboard"],
+     mid:"Jars, tins, and enough ketchup to see the town through winter.",
+     decoy:"A stack of spare menus and one very old tin of peaches. No clue."},
+    {label:"Booth cushion", kind:"booth", cx:346, cy:282, c1:"#b5502a", c2:"#8f3a1e", contents:"coins",
+     actions:["Lift the booth cushion","Feel down the side","Check behind the backrest"],
      mid:"Warm seat, cold trail. Keep digging.",
      decoy:"Loose change and a hair clip. The booth gives up its secrets, none of them clues."}
   ],
   inn:[
-    {label:"Key board", icon:"🔑", x:13, y:26, actions:["Check the key board","Lift each key","Look behind the board"],
+    {label:"Key board", kind:"keyboard", cx:54, cy:100, c1:"#5a3a26", c2:"#33231a", contents:"keys",
+     actions:["Check the key board","Lift each key","Look behind the board"],
      mid:"Room keys, all present and correct. Someone here runs a tight ship.",
      decoy:"A key labelled 'mystery cupboard'. It opens nothing. Kirk made it."},
-    {label:"Window seat", icon:"🪟", x:38, y:24, actions:["Sit on the window seat","Lift the seat lid","Search the storage box"],
+    {label:"Window seat", kind:"seatbox", cx:150, cy:108, c1:"#6d3350", c2:"#e0a32e", contents:"blanket",
+     actions:["Sit on the window seat","Lift the seat lid","Search the storage box"],
      mid:"Cosy. Dangerously cosy. Detectives have napped here before.",
      decoy:"Spare blankets, folded within an inch of their lives."},
-    {label:"Under the stairs", icon:"🚪", x:63, y:28, actions:["Open the cupboard door","Move the cleaning supplies","Look at the back of the cupboard"],
+    {label:"Under the stairs", kind:"cupboard", cx:250, cy:112, c1:"#8a5a3a", c2:"#5a3a26", contents:"umbrella",
+     actions:["Open the cupboard door","Move the cleaning supplies","Look at the back of the cupboard"],
      mid:"Mops, buckets, and the smell of polish.",
      decoy:"A lost umbrella and a single glove. Its partner remains at large."},
-    {label:"Suitcase", icon:"🧳", x:87, y:30, actions:["Unzip the suitcase","Check the side pocket","Look under the folded clothes"],
+    {label:"Suitcase", kind:"suitcase", cx:346, cy:112, c1:"#37507a", c2:"#b5502a", contents:"clothes",
+     actions:["Unzip the suitcase","Check the side pocket","Look under the folded clothes"],
      mid:"A guest's suitcase. Detectives ask permission. Then they look anyway, politely.",
      decoy:"Souvenirs and a snow globe of the gazebo. Cute, not a clue."},
-    {label:"Desk drawer", icon:"🗄️", x:13, y:72, actions:["Open the desk drawer","Move the reservation book","Search the back of the drawer"],
+    {label:"Desk drawer", kind:"drawer", cx:54, cy:272, c1:"#6d3350", c2:"#4e2438", contents:"papers",
+     actions:["Open the desk drawer","Move the reservation book","Search the back of the drawer"],
      mid:"Pens, stamps, and a clipboard with its own clipboard.",
      decoy:"A stack of 'do not disturb' signs. Message received, drawer."},
-    {label:"Guest book", icon:"📖", x:38, y:72, actions:["Flip through the guest book","Look under the cover","Check between the pages"],
+    {label:"Guest book", kind:"guestbook", cx:150, cy:268, c1:"#6d3350", contents:"leaf",
+     actions:["Flip through the guest book","Look under the cover","Check between the pages"],
      mid:"'Lovely stay, wonderful breakfast, the innkeeper has a clipboard.'",
      decoy:"A pressed autumn leaf between the pages. Pretty, not evidence."},
-    {label:"Plant pot", icon:"🪴", x:63, y:76, actions:["Check the plant pot","Move the leaves aside","Dig gently in the soil"],
+    {label:"Plant pot", kind:"plant", cx:250, cy:276, contents:"keys",
+     actions:["Check the plant pot","Move the leaves aside","Dig gently in the soil"],
      mid:"The plant is judging you. Plants here have seen things.",
      decoy:"A buried spare key, again. This inn hides keys like other towns hide gossip."},
-    {label:"Armchair cushion", icon:"🛋️", x:87, y:72, actions:["Lift the armchair cushion","Feel down the side","Check behind the chair"],
+    {label:"Armchair cushion", kind:"armchair", cx:346, cy:272, c1:"#1f6f6b", c2:"#e0a32e", contents:"glasses",
+     actions:["Lift the armchair cushion","Feel down the side","Check behind the chair"],
      mid:"The comfiest chair in Stars Hollow. A trap for tired detectives.",
      decoy:"A reading glasses case and two buttons. No clue, just comfort."}
   ],
   books:[
-    {label:"High shelf", icon:"📚", x:13, y:26, actions:["Move the books aside","Look behind the books","Check the end of the shelf"],
+    {label:"High shelf", kind:"shelf", cx:54, cy:100, contents:"bookmark",
+     actions:["Move the books aside","Look behind the books","Check the end of the shelf"],
      mid:"First editions and the smell of old paper. Heaven, with dust.",
      decoy:"A bookmark shaped like a tiny sword. Not evidence. Still cool."},
-    {label:"Ladder", icon:"🪜", x:38, y:26, actions:["Climb the ladder","Check the top rung","Look along the top shelf"],
+    {label:"Ladder", kind:"ladder", cx:150, cy:112, contents:"books",
+     actions:["Climb the ladder","Check the top rung","Look along the top shelf"],
      mid:"Up we go. Rory is in her natural habitat.",
      decoy:"A cobweb with excellent taste in literature."},
-    {label:"Reading lamp", icon:"💡", x:63, y:24, actions:["Switch the lamp on","Look behind the lampshade","Check under the lamp base"],
+    {label:"Reading lamp", kind:"lamp", cx:250, cy:104, contents:"papers",
+     actions:["Switch the lamp on","Look behind the lampshade","Check under the lamp base"],
      mid:"Warm light, perfect for reading. And for spotting things.",
      decoy:"A note saying 'chapter 12!!!' in excited handwriting. Not a clue."},
-    {label:"Window seat", icon:"🪟", x:87, y:30, actions:["Move the window cushions","Lift the seat lid","Search the storage box"],
+    {label:"Window seat", kind:"seatbox", cx:346, cy:112, c1:"#37507a", c2:"#c9577a", contents:"papers",
+     actions:["Move the window cushions","Lift the seat lid","Search the storage box"],
      mid:"The best seat in the shop. The cat knows it too.",
      decoy:"A half-finished crossword. Seven across is 'gazebo', obviously."},
-    {label:"Returns trolley", icon:"🛒", x:13, y:72, actions:["Search the returns trolley","Move the stacked books","Check under the bottom shelf"],
+    {label:"Returns trolley", kind:"trolley", cx:54, cy:272, contents:"books",
+     actions:["Search the returns trolley","Move the stacked books","Check under the bottom shelf"],
      mid:"Returns, reservations, and one book someone clearly loved to bits.",
      decoy:"A library card from 1998. The fines on this would be legendary."},
-    {label:"Rug", icon:"🧶", x:38, y:78, actions:["Lift the rug corner","Roll the rug back","Look under the rug"],
+    {label:"Rug", kind:"rug", cx:150, cy:294, contents:"coins",
+     actions:["Lift the rug corner","Roll the rug back","Look under the rug"],
      mid:"Dust, floorboards, and detective determination.",
      decoy:"A flattened paperclip and a very old receipt. The rug keeps small secrets."},
-    {label:"Chair cushion", icon:"🛋️", x:63, y:72, actions:["Lift the chair cushion","Feel down the side","Check behind the chair"],
+    {label:"Chair cushion", kind:"armchair", cx:250, cy:272, c1:"#b5502a", c2:"#e0a32e", contents:"papers",
+     actions:["Lift the chair cushion","Feel down the side","Check behind the chair"],
      mid:"Someone sat here for hours. The cushion remembers.",
      decoy:"A pencil and a page of margin notes. Passionate, not evidence."},
-    {label:"Cat basket", icon:"🐱", x:87, y:74, actions:["Move the cat blanket","Look under the blanket","Apologise to the cat"],
+    {label:"Cat basket", kind:"catbasket", cx:346, cy:282, contents:"mouse",
+     actions:["Move the cat blanket","Look under the blanket","Apologise to the cat"],
      mid:"The shop cat blinks slowly. The cat knows something. The cat always knows.",
      decoy:"A toy mouse and total feline indifference. No clue."}
   ]
@@ -479,6 +578,7 @@ function sfx(name){
   if(S.muted) return; audio();
   if(name==="sting"){ tone(110,0,0.55,"triangle",0.4); tone(98,0.42,0.85,"triangle",0.42); tone(55,0,0.55,"sine",0.3); tone(49,0.42,0.85,"sine",0.32); }
   else if(name==="pop"){ tone(660,0,0.12,"sine",0.2); tone(880,0.07,0.14,"sine",0.18); }
+  else if(name==="open"){ tone(147,0,0.28,"sawtooth",0.05); tone(196,0.08,0.3,"sawtooth",0.045); tone(523,0.3,0.12,"sine",0.14); }
   else if(name==="clue"){ tone(784,0,0.16,"triangle",0.25); tone(1047,0.11,0.22,"triangle",0.25); }
   else if(name==="bad"){ tone(196,0,0.3,"sawtooth",0.12); tone(147,0.16,0.4,"sawtooth",0.12); }
   else if(name==="object"){ tone(73,0,0.35,"sine",0.5); tone(392,0.02,0.3,"triangle",0.3); tone(523,0.02,0.3,"triangle",0.22); }
@@ -572,6 +672,463 @@ function sceneSVG(loc, tall){
       +'<circle cx="212" cy="66" r="7" fill="#ffd98a"/><line x1="212" y1="44" x2="212" y2="60" stroke="#5a3a26" stroke-width="3"/>';
   }
   return s+"</svg>";
+}
+/* ============ searchable scenes ============
+   The room itself is the interface. Every drawer, door, cushion, rug and
+   book below is a tappable part of the drawing; tapping it opens / lifts /
+   slides that exact thing, in stages, and whatever is inside (decoy junk
+   or the clue) is only revealed once it is properly open. */
+function R(x,y,w,h,r,f,ex){ return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+(r||0)+'" fill="'+f+'" '+(ex||"")+'/>'; }
+function Cc(x,y,r,f,ex){ return '<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+f+'" '+(ex||"")+'/>'; }
+function E(x,y,rx,ry,f,ex){ return '<ellipse cx="'+x+'" cy="'+y+'" rx="'+rx+'" ry="'+ry+'" fill="'+f+'" '+(ex||"")+'/>'; }
+function P(d,f,ex){ return '<path d="'+d+'" fill="'+f+'" '+(ex||"")+'/>'; }
+function Ln(x1,y1,x2,y2,s,w){ return '<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+s+'" stroke-width="'+(w||3)+'" stroke-linecap="round"/>'; }
+var OUT='stroke="#00000033" stroke-width="2"';
+
+function contentsSVG(kind,x,y){
+  switch(kind){
+    case "papers": return '<g>'+R(x-20,y-13,26,34,2,"#fff7ea",'transform="rotate(-9 '+x+' '+y+')" '+OUT)
+      +R(x-4,y-16,26,34,2,"#ffeeda",'transform="rotate(7 '+x+' '+y+')" '+OUT)
+      +Ln(x+1,y-8,x+17,y-10,"#c9a876",2)+Ln(x+1,y-1,x+17,y-3,"#c9a876",2)+Ln(x+1,y+6,x+14,y+4,"#c9a876",2)+'</g>';
+    case "coins": return '<g>'+Cc(x-14,y+6,8,"#e0a32e",OUT)+Cc(x+2,y+10,8,"#f2c14e",OUT)+Cc(x+15,y+4,7,"#e0a32e",OUT)
+      +Cc(x-4,y-4,7,"#f2c14e",OUT)+R(x+8,y-14,16,5,2,"#c9577a",'transform="rotate(24 '+x+' '+y+')"')+'</g>';
+    case "keys": return '<g>'+Cc(x-8,y-6,9,"none",'stroke="#e0a32e" stroke-width="5"')
+      +Ln(x-1,y+1,x+16,y+16,"#e0a32e",6)+Ln(x+9,y+9,x+16,y+4,"#e0a32e",5)+Ln(x+14,y+14,x+21,y+9,"#e0a32e",5)+'</g>';
+    case "food": return '<g>'+R(x-22,y-18,18,36,2,"#fff7ea",OUT)+P('M'+(x-22)+' '+(y-18)+' L'+(x-13)+' '+(y-28)+' L'+(x-4)+' '+(y-18)+' Z',"#b5502a")
+      +R(x-19,y-6,12,10,1,"#1f6f6b")+R(x+2,y-8,20,26,4,"#e8d3ae",OUT)+E(x+12,y-8,10,4,"#b5502a")
+      +Cc(x+12,y+4,5,"#c9572e")+'</g>';
+    case "jars": return '<g>'+[-18,0,18].map(function(dx,i){
+        return R(x+dx-8,y-14,16,30,4,["#c9572e","#e0a32e","#4a7a3a"][i],OUT)+R(x+dx-8,y-18,16,6,2,"#8a6a45");
+      }).join("")+'</g>';
+    case "books": return '<g>'+[-20,-7,6].map(function(dx,i){
+        return R(x+dx,y-18,12,36,2,["#b5502a","#1f6f6b","#e0a32e"][i],OUT)+Ln(x+dx+2,y-12,x+dx+10,y-12,"#fff7ea",2);
+      }).join("")+R(x+16,y+2,22,10,2,"#6d3350",OUT)+'</g>';
+    case "clothes": return '<g>'+R(x-24,y-16,48,13,5,"#c9577a",OUT)+R(x-24,y-3,48,13,5,"#1f6f6b",OUT)
+      +R(x-24,y+10,48,12,5,"#e0a32e",OUT)+Cc(x,y+16,9,"#bfe0e2",OUT)+R(x-8,y+22,16,5,2,"#5a3a26")+'</g>';
+    case "blanket": return '<g>'+R(x-26,y-14,52,15,7,"#c9577a",OUT)+R(x-26,y+1,52,15,7,"#e8d3ae",OUT)
+      +Ln(x-26,y-6,x+26,y-6,"#fff7ea",3)+Ln(x-26,y+8,x+26,y+8,"#c9577a",3)+'</g>';
+    case "toys": return '<g>'+E(x-4,y+6,20,11,"#4a7a3a",OUT)+P('M'+(x+12)+' '+(y+2)+' L'+(x+28)+' '+(y-12)+' L'+(x+30)+' '+(y+4)+' Z',"#4a7a3a")
+      +P('M'+(x-22)+' '+(y+8)+' L'+(x-34)+' '+(y-4)+' L'+(x-14)+' '+(y-2)+' Z',"#3a6530")
+      +Cc(x+24,y-8,2.5,"#2b1a0e")+R(x-26,y+12,12,12,2,"#e0a32e",OUT)+'</g>';
+    case "acorns": return '<g>'+[[-16,4],[0,10],[16,2],[-7,-6],[10,-8]].map(function(d){
+        return E(x+d[0],y+d[1],8,11,"#a8642e",OUT)+P('M'+(x+d[0]-8)+' '+(y+d[1]-4)+' Q'+(x+d[0])+' '+(y+d[1]-14)+' '+(x+d[0]+8)+' '+(y+d[1]-4)+' Z',"#5a3a26");
+      }).join("")+'</g>';
+    case "mitten": return '<g>'+P('M'+(x-10)+' '+(y+16)+' L'+(x-10)+' '+(y-8)+' Q'+(x-10)+' '+(y-20)+' '+(x+2)+' '+(y-20)
+      +' Q'+(x+14)+' '+(y-20)+' '+(x+14)+' '+(y-6)+' L'+(x+14)+' '+(y+16)+' Z',"#c9577a",OUT)
+      +E(x+16,y+2,7,10,"#c9577a",OUT)+R(x-12,y+14,28,9,3,"#fff7ea",OUT)
+      +Cc(x-16,y+14,6,"#e0a32e",OUT)+Cc(x+24,y+16,5,"#8a6a45",OUT)+'</g>';
+    case "ribbon": return '<g>'+Cc(x,y-4,13,"#37507a",OUT)+Cc(x,y-4,8,"#e0a32e")
+      +P('M'+(x-8)+' '+(y+6)+' L'+(x-14)+' '+(y+24)+' L'+(x-2)+' '+(y+16)+' Z',"#b5502a")
+      +P('M'+(x+8)+' '+(y+6)+' L'+(x+14)+' '+(y+24)+' L'+(x+2)+' '+(y+16)+' Z',"#b5502a")
+      +P('M'+x+' '+(y-12)+' l2.5 5 5.5.8 -4 3.9.9 5.5 -4.9-2.6 -4.9 2.6.9-5.5 -4-3.9 5.5-.8 Z',"#fff7ea")+'</g>';
+    case "cups": return '<g>'+R(x-24,y-8,20,18,3,"#fff",OUT)+P('M'+(x-4)+' '+(y-4)+' q10 3 0 11',"none",'stroke="#c9a876" stroke-width="3"')
+      +E(x-14,y-8,10,3.5,"#5a3a26")+R(x+6,y-4,18,16,3,"#ffeeda",OUT)+E(x+15,y-4,9,3,"#5a3a26")+'</g>';
+    case "pie": return '<g>'+P('M'+(x-24)+' '+(y+12)+' L'+(x+22)+' '+(y-10)+' L'+(x+22)+' '+(y+12)+' Z',"#e08a2e",OUT)
+      +P('M'+(x-24)+' '+(y+12)+' L'+(x+22)+' '+(y-10)+' L'+(x+22)+' '+(y-2)+' L'+(x-14)+' '+(y+12)+' Z',"#7a3a6d")
+      +Cc(x+14,y-12,6,"#b03a2e",OUT)+Ln(x+14,y-17,x+19,y-24,"#4a7a3a",3)+'</g>';
+    case "umbrella": return '<g>'+P('M'+(x-24)+' '+(y+2)+' Q'+x+' '+(y-30)+' '+(x+24)+' '+(y+2)
+      +' Q'+(x+12)+' '+(y-6)+' '+x+' '+(y+2)+' Q'+(x-12)+' '+(y-6)+' '+(x-24)+' '+(y+2)+' Z',"#b5502a",OUT)
+      +Ln(x,y-16,x,y+16,"#5a3a26",4)+P('M'+x+' '+(y+16)+' q0 9 -9 7',"none",'stroke="#5a3a26" stroke-width="4"')+'</g>';
+    case "glasses": return '<g>'+Cc(x-13,y,11,"#ffffff55",'stroke="#5a3a26" stroke-width="3.5"')
+      +Cc(x+13,y,11,"#ffffff55",'stroke="#5a3a26" stroke-width="3.5"')+Ln(x-2,y-3,x+2,y-3,"#5a3a26",3.5)
+      +Cc(x-28,y+14,5,"#e0a32e",OUT)+Cc(x+28,y+14,5,"#c9577a",OUT)+'</g>';
+    case "leaf": return '<g>'+P('M'+x+' '+(y-24)+' Q'+(x+26)+' '+(y-6)+' '+x+' '+(y+22)
+      +' Q'+(x-26)+' '+(y-6)+' '+x+' '+(y-24)+' Z',"#c9572e",OUT)
+      +Ln(x,y-20,x,y+26,"#8f3a1e",3)+Ln(x,y-6,x+13,y-13,"#8f3a1e",2)+Ln(x,y+4,x-13,y-3,"#8f3a1e",2)+'</g>';
+    case "bookmark": return '<g>'+Ln(x,y+20,x,y-22,"#8a6a45",5)
+      +P('M'+(x-4)+' '+(y-22)+' L'+(x+16)+' '+(y-14)+' L'+(x-4)+' '+(y-6)+' Z',"#c9d4d8",OUT)
+      +R(x-16,y-26,10,18,2,"#b5502a",OUT)+R(x+8,y+6,20,26,2,"#fff7ea",'transform="rotate(10 '+x+' '+y+')" '+OUT)+'</g>';
+    case "mouse": return '<g>'+E(x,y+4,20,12,"#9a8a7a",OUT)+Cc(x+16,y-4,9,"#9a8a7a",OUT)
+      +Cc(x+11,y-12,5,"#c9b8a8",OUT)+Cc(x+20,y-12,5,"#c9b8a8",OUT)+Cc(x+19,y-5,2,"#2b1a0e")
+      +P('M'+(x-18)+' '+(y+8)+' q-16 2 -18 -10',"none",'stroke="#c98a8a" stroke-width="3.5"')+'</g>';
+    default: return '<g>'+Cc(x-12,y+4,9,"#e0a32e",OUT)+R(x+2,y-12,20,26,3,"#fff7ea",OUT)+'</g>';
+  }
+}
+function revealSVG(o,clue,x,y){
+  var s='<g class="glimpse">'+E(x,y,24,17,"#2b1a0e88")
+    +'<text x="'+x+'" y="'+(y+7)+'" text-anchor="middle" font-size="21" font-weight="900" fill="#ffd98a">?</text></g>';
+  if(!clue) s+='<g class="contents">'+contentsSVG(o.contents,x,y)+'</g>';
+  if(clue){
+    s+='<g class="clue-pop">'+Cc(x,y,27,"#fff3b0",'stroke="#e0a32e" stroke-width="4"')
+      +'<text x="'+x+'" y="'+(y+11)+'" text-anchor="middle" font-size="31">'+clue.item.icon+'</text>'
+      +[[-34,-24],[34,-28],[-30,22],[32,20]].map(function(d){
+          return P('M'+(x+d[0])+' '+(y+d[1]-8)+' l2.4 5.6 5.6 2.4 -5.6 2.4 -2.4 5.6 -2.4-5.6 -5.6-2.4 5.6-2.4 Z',"#e0a32e",'class="spark"');
+        }).join("")+'</g>';
+  }
+  return s;
+}
+function bookSpines(x,y,n,seed){
+  var cols=["#b5502a","#1f6f6b","#e0a32e","#6d3350","#37507a","#4a7a3a","#c9577a"], s="", bx=x;
+  for(var i=0;i<n;i++){
+    var bw=10+((i*7+seed)%5), bh=36+((i*11+seed)%12);
+    s+=R(bx,y-bh,bw,bh,2,cols[(i+seed)%7],OUT)+Ln(bx+2,y-bh+7,bx+bw-2,y-bh+7,"#fff7ea99",2);
+    bx+=bw+2.5;
+  }
+  return s;
+}
+function shadow(x,y,rx){ return E(x,y,rx,8,"#00000026"); }
+
+function drawKind(o,rv){
+  var x=o.cx, y=o.cy, c1=o.c1||"#8a5a3a", c2=o.c2||"#e0a32e";
+  switch(o.kind){
+    case "board": case "keyboard": {
+      var inner = o.kind==="board"
+        ? R(x-30,y-34,26,32,2,"#fff7ea",'transform="rotate(-4 '+x+' '+y+')"')+R(x+2,y-30,26,30,2,"#ffe3cf",'transform="rotate(5 '+x+' '+y+')"')
+          +R(x-26,y+4,24,28,2,"#dff2f2",'transform="rotate(3 '+x+' '+y+')"')+R(x+6,y+6,22,26,2,"#fff3b0",'transform="rotate(-6 '+x+' '+y+')"')
+          +Cc(x-17,y-32,3.5,"#b03a2e")+Cc(x+15,y-28,3.5,"#1f6f6b")+Cc(x-14,y+6,3.5,"#e0a32e")+Cc(x+17,y+8,3.5,"#6d3350")
+          +Ln(x-24,y-22,x-8,y-22,"#c9a876",2.5)+Ln(x+8,y-18,x+22,y-18,"#c9a876",2.5)+Ln(x-20,y+14,x-6,y+14,"#c9a876",2.5)
+        : [0,1,2].map(function(r){ return [0,1,2,3].map(function(c){
+              var kx=x-27+c*18, ky=y-26+r*24;
+              return Cc(kx,ky,3,"#e0a32e")+Ln(kx,ky+3,kx,ky+13,"#e0a32e",3.5)+Ln(kx,ky+10,kx+6,ky+10,"#e0a32e",3);
+            }).join(""); }).join("");
+      return shadow(x,y+62,44)+R(x-7,y+34,6,30,2,"#5a3a26")+R(x+2,y+34,6,30,2,"#5a3a26")
+        +R(x-40,y-46,80,88,5,"#3a2718")+rv(x+17,y-2)
+        +'<g class="moving m-swing o-tc">'+R(x-40,y-46,80,88,5,c1,OUT)+R(x-33,y-39,66,74,3,c2)+inner
+        +R(x-40,y-46,80,13,5,"#5a3a26")+'</g>';
+    }
+    case "bunting": {
+      var flags="", fcols=["#b5502a","#e0a32e","#1f6f6b","#c9577a","#37507a"];
+      for(var i=0;i<6;i++){
+        var fx=x-44+i*16, fy=y-18+Math.sin(i/5*Math.PI)*12;
+        flags+=P('M'+fx+' '+fy+' L'+(fx+15)+' '+(fy+2)+' L'+(fx+7)+' '+(fy+24)+' Z',fcols[i%5],OUT);
+      }
+      return R(x-53,y-24,7,96,3,"#8a5a3a",OUT)+R(x+46,y-22,7,94,3,"#8a5a3a",OUT)
+        +Cc(x-49,y-27,5,"#e0a32e")+Cc(x+49,y-25,5,"#e0a32e")
+        +rv(x,y+26)
+        +'<g class="moving m-shake o-tc"><path d="M'+(x-50)+' '+(y-22)+' Q'+x+' '+(y+8)+' '+(x+50)+' '+(y-20)+'" fill="none" stroke="#5a3a26" stroke-width="3"/>'
+        +flags+'</g>';
+    }
+    case "sign": {
+      return shadow(x,y+64,42)+R(x-5,y-6,10,72,3,"#5a3a26")
+        +R(x-42,y-48,84,52,6,"#3a2718")+rv(x+16,y-22)
+        +'<g class="moving m-swing o-tc">'+P('M'+(x-44)+' '+(y-50)+' L'+(x+34)+' '+(y-50)+' L'+(x+48)+' '+(y-22)+' L'+(x+34)+' '+(y+6)+' L'+(x-44)+' '+(y+6)+' Z',"#1f6f6b",OUT)
+        +'<text x="'+(x-4)+'" y="'+(y-28)+'" text-anchor="middle" font-size="12.5" font-weight="900" fill="#ffeeda" letter-spacing="1">STARS</text>'
+        +'<text x="'+(x-4)+'" y="'+(y-11)+'" text-anchor="middle" font-size="12.5" font-weight="900" fill="#ffeeda" letter-spacing="1">HOLLOW</text></g>'
+        +P('M'+(x-26)+' '+(y+34)+' h52 l-7 30 h-38 Z',"#b5502a",OUT)
+        +Cc(x-16,y+28,9,"#c9577a")+Cc(x,y+22,10,"#e0a32e")+Cc(x+16,y+28,9,"#b5502a")+Cc(x-7,y+32,7,"#4a7a3a")+Cc(x+9,y+32,7,"#4a7a3a");
+    }
+    case "tree": {
+      return shadow(x,y+66,46)+P('M'+(x-20)+' '+(y+66)+' L'+(x-12)+' '+(y-20)+' L'+(x+12)+' '+(y-20)+' L'+(x+21)+' '+(y+66)+' Z',"#5a3a26",OUT)
+        +Ln(x-11,y+34,x-12,y+60,"#4a2c1a",3)+Ln(x+12,y+30,x+13,y+58,"#4a2c1a",3)
+        +E(x,y+14,17,23,"#8a5a3a")+E(x,y+14,13.5,19,"#241408")+rv(x,y+14)
+        +'<g class="moving m-partl o-c">'+Cc(x-20,y-36,29,"#c9572e")+Cc(x-34,y-12,21,"#e08a2e")+Cc(x-10,y-58,20,"#e0a32e")+Cc(x-26,y+2,15,"#b5502a")+'</g>'
+        +'<g class="moving m-partr o-c">'+Cc(x+20,y-38,29,"#b5502a")+Cc(x+35,y-13,21,"#c9572e")+Cc(x+10,y-60,20,"#e08a2e")+Cc(x+27,y+1,15,"#e08a2e")+'</g>';
+    }
+    case "bench": {
+      return shadow(x,y+58,48)
+        +R(x-44,y-42,88,10,4,c1)+R(x-44,y-26,88,10,4,c1)+R(x-40,y-44,8,52,3,c1)+R(x+32,y-44,8,52,3,c1)
+        +R(x-46,y+18,92,12,4,c1,OUT)+R(x-40,y+30,8,28,3,"#4a2c1a")+R(x+32,y+30,8,28,3,"#4a2c1a")
+        +R(x-42,y-2,84,22,4,"#3a2718")+rv(x,y+9)
+        +'<g class="moving m-up o-c">'+R(x-44,y-6,88,26,11,c2,OUT)
+        +Cc(x-22,y+7,3.5,"#8f3a1e")+Cc(x,y+7,3.5,"#8f3a1e")+Cc(x+22,y+7,3.5,"#8f3a1e")+'</g>'
+        +R(x-50,y-12,12,34,6,c1,OUT)+R(x+38,y-12,12,34,6,c1,OUT);
+    }
+    case "flowers": {
+      function cluster(dx,cls){
+        var s='<g class="moving '+cls+' o-bc">';
+        [[-16,0,"#c9577a"],[0,-14,"#e0a32e"],[15,-2,"#b5502a"],[-7,-26,"#c9577a"],[9,-28,"#fff4e0"]].forEach(function(f){
+          s+=Ln(x+dx+f[0],y+16,x+dx+f[0],y+f[1]+6,"#4a7a3a",3.5)+Cc(x+dx+f[0],y+f[1],9,f[2],OUT)+Cc(x+dx+f[0],y+f[1],3.5,"#fff3b0");
+        });
+        return s+'</g>';
+      }
+      return shadow(x,y+52,50)+E(x,y+34,50,20,"#5a3a26")+E(x,y+28,46,16,"#6d4a33")
+        +rv(x,y+16)+cluster(-24,"m-partl")+cluster(24,"m-partr")
+        +P('M'+(x-48)+' '+(y+40)+' q4 -14 8 0 M'+(x+40)+' '+(y+42)+' q4 -14 8 0',"none",'stroke="#4a7a3a" stroke-width="4"');
+    }
+    case "steps": {
+      return shadow(x,y+60,52)
+        +R(x-34,y-44,68,13,4,"#fff4e0",OUT)+R(x-30,y-31,7,24,2,"#e8d3ae")+R(x+23,y-31,7,24,2,"#e8d3ae")
+        +R(x-46,y+38,92,16,3,"#c9a876",OUT)+R(x-40,y+20,80,16,3,"#d9b98a",OUT)
+        +R(x-34,y-6,68,26,3,"#3a2718")+rv(x,y+7)
+        +'<g class="moving m-lid o-bl">'+R(x-36,y-10,72,18,3,"#e8d3ae",OUT)
+        +Ln(x-30,y-1,x+30,y-1,"#c9a876",3)+Cc(x-28,y-1,2.5,"#8a6a45")+Cc(x+28,y-1,2.5,"#8a6a45")+'</g>';
+    }
+    case "pumpkins": {
+      function pump(px,py,r,f){
+        return E(px,py,r,r*.82,f,OUT)+E(px-r*.45,py,r*.42,r*.76,"none",'stroke="#0000002b" stroke-width="2.5"')
+          +E(px+r*.45,py,r*.42,r*.76,"none",'stroke="#0000002b" stroke-width="2.5"')
+          +R(px-3,py-r*.82-7,7,10,3,"#4a7a3a");
+      }
+      return shadow(x,y+52,50)+E(x,y+30,42,20,"#7a8a4a")+rv(x,y+14)
+        +pump(x-34,y+30,19,"#c9572e")+pump(x+36,y+34,16,"#e0a32e")
+        +'<g class="moving m-pumpkin o-c">'+pump(x,y+8,31,"#e07a2e")+'</g>';
+    }
+    case "blinds": {
+      var slats="";
+      for(var i=0;i<7;i++) slats+=R(x-36,y-48+i*13,72,9,3,i%2?"#f2e3c4":"#fff7ea",OUT);
+      return R(x-44,y-58,88,116,6,"#8a6a45")+R(x-37,y-51,74,102,3,"#bfe0e2")
+        +Cc(x+18,y-34,11,"#fff0c4")+Cc(x-20,y+6,17,"#e08a2e")+Cc(x-28,y+24,13,"#c9572e")+R(x-24,y+22,7,30,2,"#5a3a26")
+        +R(x-48,y+52,96,10,4,"#fff4e0",OUT)+rv(x,y+34)
+        +'<g class="moving m-blind o-tc">'+slats+Ln(x-28,y-52,x-28,y+44,"#c9a876",2.5)+Ln(x+28,y-52,x+28,y+44,"#c9a876",2.5)
+        +R(x-38,y+38,76,8,4,"#e8d3ae",OUT)+'</g>';
+    }
+    case "coffeepot": {
+      return shadow(x,y+58,44)+R(x-48,y+34,96,12,4,"#8a5a3a",OUT)+R(x-42,y+46,8,20,2,"#5a3a26")+R(x+34,y+46,8,20,2,"#5a3a26")
+        +E(x,y+32,30,8,"#33231a")+rv(x,y+16)
+        +'<g class="moving m-up o-c">'+P('M'+(x-24)+' '+(y+30)+' L'+(x-18)+' '+(y-22)+' Q'+x+' '+(y-32)+' '+(x+18)+' '+(y-22)+' L'+(x+24)+' '+(y+30)+' Z',"#dff2f2",'stroke="#8a6a45" stroke-width="3" opacity=".92"')
+        +P('M'+(x-20)+' '+(y+28)+' L'+(x-16)+' '+(y-2)+' L'+(x+16)+' '+(y-2)+' L'+(x+20)+' '+(y+28)+' Z',"#4a2c1a")
+        +E(x,y-24,17,6,"#33231a")+Cc(x,y-32,5,"#b5502a")
+        +P('M'+(x+20)+' '+(y-14)+' q22 8 4 30',"none",'stroke="#33231a" stroke-width="6"')
+        +P('M'+(x-19)+' '+(y-16)+' L'+(x-34)+' '+(y-26)+' L'+(x-30)+' '+(y-8)+' Z',"#c9d4d8",OUT)
+        +P('M'+(x-8)+' '+(y-42)+' q5 -8 0 -15 M'+(x+8)+' '+(y-42)+' q5 -8 0 -15',"none",'stroke="#ffffffaa" stroke-width="3.5"')+'</g>';
+    }
+    case "piecase": {
+      return shadow(x,y+60,46)+R(x-48,y+40,96,12,4,"#8a5a3a",OUT)+R(x-42,y+52,8,16,2,"#5a3a26")+R(x+34,y+52,8,16,2,"#5a3a26")
+        +P('M'+(x-10)+' '+(y+40)+' L'+(x-5)+' '+(y+18)+' L'+(x+5)+' '+(y+18)+' L'+(x+10)+' '+(y+40)+' Z',"#c9a876",OUT)
+        +rv(x,y+2)
+        +'<g class="moving m-up o-c">'+E(x,y+16,40,8,"#fff4e0",OUT)
+        +E(x,y+8,27,11,"#b5502a",OUT)+P('M'+(x-27)+' '+(y+8)+' Q'+x+' '+(y-14)+' '+(x+27)+' '+(y+8)+' Z',"#e08a2e",OUT)
+        +P('M'+(x-40)+' '+(y+14)+' Q'+(x-38)+' '+(y-34)+' '+x+' '+(y-36)+' Q'+(x+38)+' '+(y-34)+' '+(x+40)+' '+(y+14)+' Z',"#dff2f2",'stroke="#8a6a45" stroke-width="3" opacity=".45"')
+        +Cc(x,y-40,6,"#b5502a",OUT)+Ln(x-24,y-24,x-14,y-30,"#ffffffcc",4)+'</g>';
+    }
+    case "fridge": {
+      return shadow(x,y+82,44)+R(x-40,y-78,80,158,10,"#dfe8e6",OUT)+R(x-33,y-71,66,144,6,"#bfe0e2")
+        +Ln(x-33,y-24,x+33,y-24,"#ffffff",5)+Ln(x-33,y+24,x+33,y+24,"#ffffff",5)
+        +R(x-26,y-62,14,24,2,"#fff7ea",OUT)+R(x-6,y-58,16,20,2,"#ffe3cf",OUT)+Cc(x+20,y-52,8,"#c9572e",OUT)
+        +R(x-26,y+34,16,28,2,"#fff7ea",OUT)+R(x+8,y+38,18,24,4,"#e8d3ae",OUT)
+        +rv(x,y)
+        +'<g class="moving m-doorl o-ml">'+R(x-40,y-78,80,158,10,"#f2f5f2",OUT)
+        +Ln(x-40,y-26,x+40,y-26,"#c9d4d0",4)
+        +R(x+26,y-64,7,34,3.5,"#8a9a96")+R(x+26,y-12,7,44,3.5,"#8a9a96")
+        +R(x-26,y-62,24,30,2,"#fff3b0",'transform="rotate(-5 '+x+' '+y+')"')+Cc(x-14,y-60,4,"#b03a2e")
+        +Cc(x-22,y+6,5,"#1f6f6b")+Cc(x-8,y+16,5,"#e0a32e")+Cc(x+8,y+4,5,"#c9577a")
+        +'<text x="'+(x-14)+'" y="'+(y-42)+'" text-anchor="middle" font-size="10" font-weight="900" fill="#8a6a45">PIE!</text></g>';
+    }
+    case "drawer": {
+      return shadow(x,y+62,48)+R(x-50,y-44,100,13,5,"#fff4e0",OUT)
+        +R(x-46,y-31,92,92,6,c2)+R(x-38,y-24,76,60,4,"#241408")
+        +'<g class="moving m-drawer o-c">'+R(x-36,y-20,72,40,3,"#d9b98a",OUT)
+        +Ln(x-36,y-20,x-28,y-12,"#c9a876",3)+Ln(x+36,y-20,x+28,y-12,"#c9a876",3)
+        +R(x-44,y-14,88,72,7,c1,OUT)+R(x-34,y-4,68,52,5,"#00000022")
+        +R(x-16,y+16,32,9,4.5,"#e0a32e",OUT)+'</g>'
+        +rv(x,y+6);
+    }
+    case "table": {
+      return shadow(x,y+60,48)+R(x-6,y+8,12,50,4,"#5a3a26")+E(x,y+60,26,7,"#4a2c1a")
+        +rv(x,y+30)
+        +'<g class="moving m-up o-c">'+P('M'+(x-48)+' '+(y-8)+' Q'+x+' '+(y-24)+' '+(x+48)+' '+(y-8)
+          +' L'+(x+40)+' '+(y+22)+' Q'+(x+20)+' '+(y+12)+' '+x+' '+(y+22)+' Q'+(x-20)+' '+(y+12)+' '+(x-40)+' '+(y+22)+' Z',c1,OUT)
+        +P('M'+(x-48)+' '+(y-8)+' Q'+x+' '+(y-24)+' '+(x+48)+' '+(y-8)+' L'+(x+44)+' '+(y+2)+' Q'+x+' '+(y-12)+' '+(x-44)+' '+(y+2)+' Z',c2)
+        +R(x-26,y-30,19,15,3,"#fff",OUT)+E(x-16,y-30,9,3.5,"#5a3a26")
+        +E(x+20,y-18,15,6,"#fff4e0",OUT)+P('M'+(x+10)+' '+(y-18)+' Q'+(x+20)+' '+(y-30)+' '+(x+30)+' '+(y-18)+' Z',"#e08a2e")+'</g>';
+    }
+    case "cupboard": {
+      return shadow(x,y+62,48)+R(x-50,y-52,100,12,5,"#fff4e0",OUT)
+        +R(x-46,y-40,92,100,6,c2)+R(x-38,y-32,76,84,4,"#241408")
+        +Ln(x-38,y+8,x+38,y+8,"#8a5a3a",5)+contentsSVG(o.contents==="umbrella"?"jars":o.contents,x,y+32)+rv(x,y-12)
+        +'<g class="moving m-doorl o-ml">'+R(x-44,y-38,43,96,5,c1,OUT)+R(x-36,y-28,27,76,4,"#00000022")
+        +Cc(x-8,y+10,5,"#e0a32e",OUT)+'</g>'
+        +'<g class="moving m-doorr o-mr">'+R(x+1,y-38,43,96,5,c1,OUT)+R(x+9,y-28,27,76,4,"#00000022")
+        +Cc(x+8,y+10,5,"#e0a32e",OUT)+'</g>';
+    }
+    case "booth": {
+      return shadow(x,y+56,48)+R(x-46,y-56,92,74,14,c2,OUT)
+        +Ln(x-23,y-52,x-23,y+14,"#00000030",4)+Ln(x,y-52,x,y+14,"#00000030",4)+Ln(x+23,y-52,x+23,y+14,"#00000030",4)
+        +R(x-48,y+30,96,26,6,c2,OUT)+R(x-40,y+8,80,24,4,"#3a2718")+rv(x,y+20)
+        +'<g class="moving m-up o-c">'+R(x-44,y+2,88,28,12,c1,OUT)
+        +Cc(x-22,y+16,3.5,"#8f3a1e")+Cc(x,y+16,3.5,"#8f3a1e")+Cc(x+22,y+16,3.5,"#8f3a1e")+'</g>';
+    }
+    case "seatbox": {
+      return shadow(x,y+62,50)+R(x-40,y-64,80,62,6,"#8a6a45")+R(x-33,y-57,66,48,3,"#f7c873")
+        +Cc(x+16,y-44,10,"#fff0c4")+Cc(x-16,y-22,14,"#e08a2e")+Ln(x,y-57,x,y-9,"#8a6a45",4)
+        +R(x-48,y+22,96,40,7,c1,OUT)+R(x-38,y+32,76,20,4,"#00000026")
+        +R(x-44,y-2,88,26,4,"#241408")+rv(x,y+11)
+        +'<g class="moving m-lid o-bl">'+R(x-48,y-8,96,15,6,"#8a5a3a",OUT)+'</g>'
+        +'<g class="moving m-partl o-c">'+R(x-42,y-32,38,26,10,c2,OUT)+Ln(x-42,y-19,x-4,y-19,"#00000026",3)+Cc(x-23,y-19,3.5,"#00000033")+'</g>'
+        +'<g class="moving m-partr o-c">'+R(x+4,y-32,38,26,10,"#fff4e0",OUT)+Ln(x+4,y-19,x+42,y-19,"#0000001f",3)+Cc(x+23,y-19,3.5,"#00000033")+'</g>';
+    }
+    case "suitcase": {
+      return shadow(x,y+62,48)+R(x-48,y+42,96,11,4,"#8a5a3a",OUT)+R(x-42,y+53,8,16,2,"#5a3a26")+R(x+34,y+53,8,16,2,"#5a3a26")
+        +R(x-44,y+6,88,38,9,c1,OUT)+R(x-44,y-4,88,16,4,"#241408")+rv(x,y+4)
+        +'<g class="moving m-lid o-bl">'+R(x-44,y-40,88,42,10,c1,OUT)
+        +R(x-28,y-40,11,42,3,c2)+R(x+17,y-40,11,42,3,c2)
+        +R(x-15,y-52,30,13,6,"none",'stroke="#5a3a26" stroke-width="5"')
+        +R(x+22,y-30,17,13,2,"#fff3b0",'transform="rotate(8 '+x+' '+y+')"')+'</g>'
+        +R(x-28,y+6,11,38,3,c2)+R(x+17,y+6,11,38,3,c2);
+    }
+    case "guestbook": {
+      return shadow(x,y+58,50)+R(x-52,y+34,104,13,5,"#8a5a3a",OUT)+R(x-46,y+47,8,20,2,"#5a3a26")+R(x+38,y+47,8,20,2,"#5a3a26")
+        +P('M'+x+' '+(y-34)+' Q'+(x+34)+' '+(y-44)+' '+(x+46)+' '+(y-34)+' L'+(x+46)+' '+(y+32)+' Q'+(x+22)+' '+(y+24)+' '+x+' '+(y+32)+' Z',"#fff7ea",OUT)
+        +Ln(x+10,y-24,x+38,y-27,"#c9a876",2.5)+Ln(x+10,y-12,x+38,y-15,"#c9a876",2.5)+Ln(x+10,y+18,x+36,y+15,"#c9a876",2.5)
+        +rv(x+22,y+2)
+        +'<g class="moving m-doorl o-ml">'+R(x-46,y-40,48,76,6,c1,OUT)
+        +R(x-38,y-30,32,4,2,"#e0a32e")+R(x-38,y-18,32,4,2,"#e0a32e")
+        +Cc(x-22,y+8,10,"none",'stroke="#e0a32e" stroke-width="3.5"')
+        +'<text x="'+(x-22)+'" y="'+(y+29)+'" text-anchor="middle" font-size="9.5" font-weight="900" fill="#ffeeda">GUESTS</text></g>'
+        +R(x-3,y-40,6,76,3,"#4e2438");
+    }
+    case "plant": {
+      var leaves="";
+      [[-26,-34,-30],[0,-48,0],[26,-34,30],[-14,-52,-16],[15,-54,16]].forEach(function(l){
+        leaves+=Ln(x,y+18,x+l[0],y+l[1]+16,"#4a7a3a",4)
+          +E(x+l[0],y+l[1],13,20,"#4a7a3a",'transform="rotate('+l[2]+' '+(x+l[0])+' '+(y+l[1])+')" '+OUT);
+      });
+      return shadow(x,y+62,42)+rv(x,y+30)
+        +'<g class="moving m-up o-c">'+leaves
+        +P('M'+(x-14)+' '+(y+22)+' q4 14 -3 22 M'+x+' '+(y+24)+' q0 15 -6 22 M'+(x+14)+' '+(y+22)+' q-4 14 3 22',"none",'stroke="#c9a876" stroke-width="3.5"')+'</g>'
+        +P('M'+(x-30)+' '+(y+24)+' h60 l-8 38 h-44 Z',"#b5502a",OUT)
+        +R(x-33,y+16,66,13,5,"#8f3a1e",OUT)+E(x,y+18,29,6,"#4a2c1a");
+    }
+    case "armchair": {
+      return shadow(x,y+60,50)+R(x-42,y-54,84,72,20,c1,OUT)+R(x-32,y-44,64,52,15,"#0000001f")
+        +R(x-44,y+28,88,30,8,c1,OUT)+R(x-36,y+6,72,24,4,"#3a2718")+rv(x,y+18)
+        +'<g class="moving m-up o-c">'+R(x-34,y+0,68,28,12,c2,OUT)
+        +R(x-20,y-26,40,30,10,"#fff4e0",OUT)+Cc(x,y-11,4,"#c9577a")+'</g>'
+        +R(x-52,y-8,18,52,9,c1,OUT)+R(x+34,y-8,18,52,9,c1,OUT)
+        +R(x-40,y+56,9,12,3,"#5a3a26")+R(x+31,y+56,9,12,3,"#5a3a26");
+    }
+    case "shelf": {
+      return R(x-48,y-62,96,128,6,"#5a3a26")+R(x-41,y-55,82,114,3,"#3a2718")
+        +bookSpines(x-38,y+52,6,3)+R(x-41,y+52,82,7,2,"#8a5a3a")
+        +rv(x,y-22)
+        +'<g class="moving m-left o-c">'+bookSpines(x-40,y-2,3,1)+'</g>'
+        +'<g class="moving m-right o-c">'+bookSpines(x+6,y-2,3,5)+'</g>'
+        +R(x-41,y-2,82,7,2,"#8a5a3a");
+    }
+    case "ladder": {
+      var rungs="";
+      for(var i=0;i<6;i++) rungs+=R(x-24,y-58+i*22,48,8,4,"#a8642e",OUT);
+      return R(x-48,y-72,96,144,6,"#5a3a26")+R(x-41,y-65,82,130,3,"#3a2718")
+        +bookSpines(x-38,y-14,6,2)+R(x-41,y-14,82,7,2,"#8a5a3a")
+        +bookSpines(x-38,y+58,6,6)+R(x-41,y+58,82,7,2,"#8a5a3a")
+        +R(x-24,y-8,48,52,3,"#241408")+rv(x,y+18)
+        +'<g class="moving m-right o-c">'+R(x-28,y-68,9,140,4,"#8a5a3a",OUT)+R(x+19,y-68,9,140,4,"#8a5a3a",OUT)+rungs+'</g>';
+    }
+    case "lamp": {
+      return shadow(x,y+62,44)+E(x,y-22,46,40,"#ffd98a3d")
+        +R(x-48,y+36,96,12,4,"#8a5a3a",OUT)+R(x-42,y+48,8,20,2,"#5a3a26")+R(x+34,y+48,8,20,2,"#5a3a26")
+        +E(x,y+34,17,6,"#5a3a26")+Ln(x,y+32,x,y-2,"#5a3a26",6)+rv(x,y+18)
+        +'<g class="moving m-up o-c">'+P('M'+(x-34)+' '+(y+2)+' L'+(x-20)+' '+(y-44)+' L'+(x+20)+' '+(y-44)+' L'+(x+34)+' '+(y+2)+' Z',"#e0a32e",OUT)
+        +Ln(x-28,y-12,x+28,y-12,"#b5502a",4)+Cc(x,y-50,5,"#b5502a")+'</g>';
+    }
+    case "trolley": {
+      return shadow(x,y+62,48)
+        +R(x-46,y-46,92,10,4,"#8a6a45",OUT)+R(x-46,y+6,92,10,4,"#8a6a45",OUT)+R(x-46,y+44,92,10,4,"#8a6a45",OUT)
+        +R(x-46,y-46,8,100,3,"#6d4a33")+R(x+38,y-46,8,100,3,"#6d4a33")
+        +bookSpines(x-34,y-36,5,4)
+        +R(x-34,y+16,68,28,3,"#3a2718")+rv(x+12,y+30)
+        +'<g class="moving m-left o-c">'+bookSpines(x-36,y+44,3,7)+'</g>'
+        +Cc(x-32,y+60,9,"#33231a")+Cc(x+32,y+60,9,"#33231a")+Cc(x-32,y+60,3.5,"#c9a876")+Cc(x+32,y+60,3.5,"#c9a876");
+    }
+    case "rug": {
+      return E(x,y+34,52,12,"#00000022")+rv(x,y+8)
+        +'<g class="moving m-roll o-bl">'+R(x-52,y-26,104,62,16,"#6d3350",OUT)
+        +R(x-44,y-18,88,46,12,"none",'stroke="#e0a32e" stroke-width="4"')
+        +P('M'+x+' '+(y-12)+' L'+(x+20)+' '+(y+5)+' L'+x+' '+(y+22)+' L'+(x-20)+' '+(y+5)+' Z',"none",'stroke="#f2e3c4" stroke-width="3.5"')
+        +Cc(x,y+5,5,"#e0a32e")
+        +Ln(x-52,y+40,x-52,y+48,"#e8d3ae",3)+Ln(x-34,y+40,x-34,y+48,"#e8d3ae",3)+Ln(x+34,y+40,x+34,y+48,"#e8d3ae",3)+Ln(x+52,y+40,x+52,y+48,"#e8d3ae",3)+'</g>';
+    }
+    case "catbasket": {
+      return shadow(x,y+52,50)
+        +Cc(x+26,y-16,17,"#33231a")+P('M'+(x+13)+' '+(y-28)+' l3 -12 8 9 M'+(x+30)+' '+(y-30)+' l6 -11 6 11 Z',"#33231a")
+        +Cc(x+21,y-17,2.6,"#ffd98a")+Cc(x+32,y-17,2.6,"#ffd98a")
+        +rv(x-8,y+8)
+        +'<g class="moving m-up o-c">'+R(x-42,y-22,76,34,15,"#c9577a",OUT)
+        +Ln(x-42,y-8,x+34,y-8,"#fff7ea",4)+Ln(x-42,y+2,x+34,y+2,"#e0a32e",4)+'</g>'
+        +P('M'+(x-48)+' '+(y+6)+' h96 l-12 42 h-72 Z',"#a8642e",OUT)
+        +Ln(x-44,y+20,x+44,y+20,"#8a5a3a",4)+Ln(x-40,y+34,x+40,y+34,"#8a5a3a",4)
+        +Ln(x-24,y+8,x-18,y+46,"#8a5a3a",3.5)+Ln(x,y+8,x,y+46,"#8a5a3a",3.5)+Ln(x+24,y+8,x+18,y+46,"#8a5a3a",3.5);
+    }
+  }
+  return "";
+}
+
+function bgSVG(loc){
+  var s="";
+  if(loc==="square"){
+    s='<defs><linearGradient id="bgsq" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f9d488"/>'
+      +'<stop offset=".6" stop-color="#f2a65e"/><stop offset="1" stop-color="#df7a4a"/></linearGradient></defs>'
+      +R(0,0,400,360,0,"url(#bgsq)")+Cc(362,34,21,"#fff0c4")
+      +P('M26 52 q13 -11 26 0 q13 -11 26 0',"none",'stroke="#fff4e0" stroke-width="5" stroke-linecap="round" opacity=".8"')
+      +R(0,238,400,122,0,"#7a8a4a")+R(0,238,400,10,0,"#93a55c")
+      +E(200,338,190,20,"#c9a876", 'opacity=".55"')
+      +trees(96,238,.8)+trees(308,234,.72)
+      +gazebo(200,150,1.02)
+      +Cc(30,322,5,"#e08a2e")+Cc(118,344,5,"#c9572e")+Cc(300,330,5,"#e0a32e")+Cc(378,346,5,"#c9572e");
+  } else if(loc==="diner"){
+    var tiles="";
+    for(var i=0;i<10;i++) tiles+=Ln(i*44,44,i*44,196,"#00000010",3);
+    var floor="";
+    for(var r=0;r<4;r++) for(var c=0;c<10;c++)
+      if((r+c)%2===0) floor+=R(c*42+(r%2)*21-10,292+r*18,40,17,0,"#00000014");
+    s=R(0,0,400,360,0,"#f2ddba")+R(0,0,400,40,0,"#1f6f6b")
+      +'<text x="200" y="27" text-anchor="middle" font-family="Georgia,serif" font-size="19" fill="#ffeeda" letter-spacing="3">LUKE\'S DINER</text>'
+      +tiles+R(0,196,400,14,0,"#1f6f6b")+R(0,210,400,82,0,"#e8d3ae")
+      +R(0,292,400,68,0,"#c9a876")+floor
+      +[104,200,296].map(function(px){
+          return Ln(px,40,px,56,"#5a3a26",3)+P('M'+(px-15)+' 70 L'+px+' 54 L'+(px+15)+' 70 Z',"#b5502a")+Cc(px,72,4.5,"#ffd98a");
+        }).join("")
+      +R(0,182,306,14,4,"#fff4e0",OUT)+R(0,196,306,8,0,"#8a5a3a");
+  } else if(loc==="inn"){
+    var dots="";
+    for(var i=0;i<8;i++) for(var j=0;j<4;j++) dots+=Cc(26+i*50,62+j*42,3,"#6d335022");
+    var stairs="";
+    for(var k=0;k<6;k++) stairs+=R(196+k*34,196-k*24,120,13,3,"#8a5a3a");
+    s=R(0,0,400,360,0,"#e9d8c8")+R(0,0,400,38,0,"#6d3350")
+      +'<text x="200" y="26" text-anchor="middle" font-family="Georgia,serif" font-size="18" fill="#ffeeda" letter-spacing="3">DRAGONFLY INN</text>'
+      +dots+stairs
+      +P('M196 178 L400 44',"none",'stroke="#5a3a26" stroke-width="7" stroke-linecap="round"')
+      +R(0,292,400,68,0,"#7a4a2b")+E(200,330,180,24,"#6d3350",'opacity=".5"')
+      +Ln(0,310,400,310,"#00000022",3)+Ln(0,336,400,336,"#00000022",3);
+  } else {
+    var rows="";
+    [86,150,214].forEach(function(yy,ri){
+      rows+=R(0,yy,400,8,0,"#5a3a26")+bookSpines(4,yy,13,ri*3+1)+bookSpines(196,yy,13,ri*5+2);
+    });
+    s=R(0,0,400,360,0,"#e6d3b8")+R(0,0,400,38,0,"#37507a")
+      +'<text x="200" y="26" text-anchor="middle" font-family="Georgia,serif" font-size="18" fill="#ffeeda" letter-spacing="4">BOOKSHOP</text>'
+      +R(0,38,400,254,0,"#d9c39c")+rows
+      +R(0,292,400,68,0,"#8a5a3a")+Ln(0,312,400,312,"#00000026",3)+Ln(0,338,400,338,"#00000026",3)
+      +Cc(200,58,7,"#ffd98a")+Ln(200,38,200,52,"#5a3a26",3);
+  }
+  return s;
+}
+function hitSize(o){
+  if(o.kind==="fridge") return [92,168];
+  if(o.kind==="ladder") return [96,152];
+  if(o.kind==="tree") return [96,148];
+  if(o.kind==="rug") return [112,92];
+  if(o.kind==="bunting") return [104,104];
+  return [96,124];
+}
+function objClass(loc,i,stageOverride){
+  var key=loc+"-"+i, plan=S.searchPlan[loc][i];
+  var stage=(stageOverride!=null)?stageOverride:(S.searchState[key]||0);
+  var done=stage>=plan.steps, almost=stage>0 && stage===plan.steps-1;
+  var promising=almost && (clueAt(loc,i) || plan.tease);
+  var o=SEARCH_OBJECTS[loc][i], hinted=false;
+  if(S.hintArea && S.hintArea.loc===loc && !done){
+    hinted=((S.hintArea.side==="left") === (o.cx<200))
+      && (!S.hintArea.row || ((S.hintArea.row==="top") === (o.cy<190)));
+  }
+  return "obj s"+Math.min(stage,2)+(done?" done":"")+(almost?" almost":"")+(promising?" promising":"")+(hinted?" hinted":"");
+}
+function objSVG(loc,i,fromStage){
+  var o=SEARCH_OBJECTS[loc][i], clue=clueAt(loc,i);
+  var stage=(S.searchState[loc+"-"+i]||0), plan=S.searchPlan[loc][i], done=stage>=plan.steps;
+  var hs=hitSize(o), hw=hs[0], hh=hs[1];
+  var hx=Math.max(2,Math.min(398-hw,o.cx-hw/2)), hy=Math.max(2,Math.min(358-hh,o.cy-hh/2));
+  var bx=Math.min(388,hx+hw-4), by=Math.max(14,hy+6);
+  var rv=function(x,y){ return revealSVG(o,clue,x,y); };
+  return '<g class="'+objClass(loc,i,fromStage)+'" data-spot="'+i+'" tabindex="0" role="button" '
+    +'aria-label="Search the '+o.label.toLowerCase()+(done?", already searched":"")+'">'
+    +drawKind(o,rv)
+    +'<g class="check">'+Cc(bx,by,10,"#2e7d4f",'stroke="#fff7ea" stroke-width="2.5"')
+    +P('M'+(bx-4.5)+' '+by+' l3.2 3.4 l5.6 -6.4',"none",'stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"')+'</g>'
+    +R(hx,hy,hw,hh,14,"transparent",'class="hit"')
+    +'</g>';
+}
+function searchSceneSVG(loc,animateKey,fromStage){
+  var names={square:"Town square with a gazebo. Tap the noticeboard, bunting, sign, tree, bench, flowers, steps or pumpkins to search them.",
+    diner:"Inside the diner. Tap the blinds, coffee pot, pie case, fridge, drawer, table, cupboard or booth cushion to search them.",
+    inn:"Inside the inn. Tap the key board, window seat, cupboard, suitcase, desk drawer, guest book, plant or armchair to search them.",
+    books:"Inside the bookshop. Tap the shelf, ladder, lamp, window seat, trolley, rug, chair or cat basket to search them."};
+  return '<svg viewBox="0 0 400 360" preserveAspectRatio="xMidYMid meet" role="group" aria-label="'+names[loc]+'">'
+    +bgSVG(loc)
+    +SEARCH_OBJECTS[loc].map(function(o,i){
+        return objSVG(loc,i,(animateKey===loc+"-"+i)?fromStage:null);
+      }).join("")
+    +'</svg>';
 }
 function avatar(p, scarfHex){
   var hair="";
@@ -745,7 +1302,7 @@ function screenTitle(){
     +'<div class="title-art">'+titleArt()+'</div>'
     +'<div class="title-card"><h1>Solve Cases in<br>Stars Hollow</h1>'
     +'<div class="tag">Coffee · Clues · Courtroom drama</div></div>'
-    +'<div class="howto"><div><b>🔍</b>Search drawers, cushions &amp; fridges for 3 hidden clues</div>'
+    +'<div class="howto"><div><b>🔍</b>Tap the drawers, doors &amp; cushions in the picture to open them</div>'
     +'<div><b>☕</b>Interview the quirky townsfolk</div>'
     +'<div><b>⚖️</b>Match the traits, accuse, win in court</div></div>'
     +'<button class="btn big" id="startBtn">Start Case 1</button>'
@@ -770,7 +1327,7 @@ function screenCaseCard(){
     +'<button class="btn big" id="beginBtn">Begin investigation</button>'
     +'</div></section>';
   document.getElementById("beginBtn").addEventListener("click",function(){
-    sfx("sting"); setTimeout(function(){ screenInvestigate("<b>Lorelai:</b> Right, we search properly. Tap the objects in each place: drawers, cushions, the fridge, all of it. Some need opening or moving first, so <b>keep tapping an object until you have searched it properly</b>. <b>Rory:</b> The clue will not just fall out because we walked in, Mum."); },650);
+    sfx("sting"); setTimeout(function(){ screenInvestigate("<b>Lorelai:</b> Right, we search properly. <b>Tap the things in the picture</b> to open them: drawers, doors, cushions, the rug. Most need two or three taps, so <b>keep tapping until you can see right inside</b>."); },650);
   });
 }
 function evidenceTray(){
@@ -779,7 +1336,7 @@ function evidenceTray(){
     return '<div class="ev'+(got?" got":"")+'"><b>'+(got?c.item.icon:"?")+'</b>'+(got?esc(c.item.short):"Clue not found")+'</div>';
   }).join("")+'</div>';
 }
-function screenInvestigate(msg){
+function screenInvestigate(msg,animateKey,fromStage){
   clearInterval(S.courtTimer);
   var c=S.cur;
   var tabs=LOCS.map(function(l){
@@ -793,45 +1350,38 @@ function screenInvestigate(msg){
     var height=S.hintArea.row?"47%":"96%";
     overlay='<div class="hint-area" style="left:'+left+';top:'+top+';width:48%;height:'+height+'"><span>Hint area</span></div>';
   }
-  var spots=SEARCH_OBJECTS[S.loc].map(function(o,i){
-    var key=S.loc+"-"+i, stage=S.searchState[key]||0, plan=S.searchPlan[S.loc][i];
-    var clue=clueAt(S.loc,i), done=stage>=plan.steps;
-    var cls="spot";
-    if(clue && S.found[clue.type]) cls+=" found";
-    else if(done) cls+=" done";
-    else if(stage>0) cls+=" part";
-    if(S.hintArea && S.hintArea.loc===S.loc && !done
-       && ((S.hintArea.side==="left") === (o.x<50))
-       && (!S.hintArea.row || ((S.hintArea.row==="top") === (o.y<50)))) cls+=" hinted";
-    if(S.lastTap===key) cls+=" acted";
-    var badge = (clue && S.found[clue.type]) ? "<small>★ CLUE</small>"
-      : done ? "<small>✓ SEARCHED</small>"
-      : stage>0 ? "<small>"+"●".repeat(stage)+"○".repeat(plan.steps-stage)+"</small>" : "";
-    return '<button class="'+cls+'" data-spot="'+i+'" style="left:'+o.x+'%;top:'+o.y+'%" '
-      +'aria-label="Search the '+o.label+'"><b>'+o.icon+'</b><span>'+o.label+'</span>'+badge+'</button>';
-  }).join("");
-  var searchedHere=SEARCH_OBJECTS[S.loc].filter(function(o,i){
-    return (S.searchState[S.loc+"-"+i]||0) >= S.searchPlan[S.loc][i].steps;
-  }).length;
+  var tip=S.taps===0?'<div class="tap-tip">👆 Tap the furniture to open it</div>':"";
   main.innerHTML='<section class="screen">'
     +'<div class="case-head"><h2>'+esc(c.tpl.title)+'</h2><span>'+foundCount()+' / 3 clues</span></div>'
     +'<div class="tabs">'+tabs+'</div>'
-    +'<div class="scene">'+sceneSVG(S.loc)+overlay+spots+'</div>'
-    +'<div class="dialogue"><div class="duo">'+duoSVG()+'</div><p>'+msg+'</p></div>'
+    +'<div class="scene">'+searchSceneSVG(S.loc,animateKey,fromStage)+overlay+tip+'</div>'
+    +'<div class="dialogue"><div class="duo">'+duoSVG()+'</div><p id="dlgText">'+msg+'</p></div>'
     + evidenceTray()
     +'<div class="row"><button class="btn teal" id="interviewBtn">Interview suspects</button>'
     +'<button class="btn ghost" id="hintBtn" style="flex:0 0 104px">Hint ('+S.hints+')</button></div>'
     +'<button class="btn big" id="accuseBtn">Accuse a suspect</button>'
     +'</section>';
+  /* the tapped thing was drawn in its previous state; now let it swing,
+     slide or lift into its new state so she sees it actually open */
+  if(animateKey){
+    var idx=parseInt(animateKey.split("-")[1],10), loc=S.loc;
+    requestAnimationFrame(function(){ requestAnimationFrame(function(){
+      var g=main.querySelector('.obj[data-spot="'+idx+'"]');
+      if(g && S.loc===loc) g.setAttribute("class",objClass(loc,idx));
+    }); });
+  }
   main.querySelectorAll(".tab").forEach(function(b){
     b.addEventListener("click",function(){
       S.loc=b.dataset.loc; S.lastTap=null; sfx("pop");
       var name=LOCS.filter(function(l){return l.id===S.loc;})[0].name;
-      screenInvestigate("<b>"+name+".</b> Nothing is handed over here: tap objects to search them, and keep tapping the ones that need opening, lifting or moving. "+pick(DUO_QUIPS));
+      screenInvestigate("<b>"+name+".</b> Look around the picture and tap the things themselves: drawers slide out, doors swing open, cushions lift. Keep tapping anything that is only half open. "+pick(DUO_QUIPS));
     });
   });
-  main.querySelectorAll(".spot").forEach(function(b){
-    b.addEventListener("click",function(){ tapObject(parseInt(b.dataset.spot,10)); });
+  main.querySelectorAll(".obj").forEach(function(g){
+    g.addEventListener("click",function(){ tapObject(parseInt(g.dataset.spot,10)); });
+    g.addEventListener("keydown",function(e){
+      if(e.key==="Enter" || e.key===" "){ e.preventDefault(); tapObject(parseInt(g.dataset.spot,10)); }
+    });
   });
   document.getElementById("interviewBtn").addEventListener("click",function(){ sfx("pop"); screenInterview(); });
   document.getElementById("accuseBtn").addEventListener("click",function(){ sfx("pop"); screenAccuse(); });
@@ -844,41 +1394,49 @@ function tapObject(i){
   var clue=clueAt(S.loc,i);
   S.lastTap=key;
   if(stage>=plan.steps){
+    /* already open: give it a little wiggle, don't redraw the room */
     sfx("pop");
-    screenInvestigate(clue && S.found[clue.type]
+    var g=main.querySelector('.obj[data-spot="'+i+'"]');
+    if(g){ g.classList.remove("shake"); void g.getBBox; g.classList.add("shake");
+      setTimeout(function(){ g.classList.remove("shake"); },500); }
+    var dlg=document.getElementById("dlgText");
+    if(dlg) dlg.innerHTML=clue && S.found[clue.type]
       ? "Already found the clue in the <b>"+obj.label.toLowerCase()+"</b>. Rory labelled it. Twice. With glitter pen."
-      : "Already searched the <b>"+obj.label.toLowerCase()+"</b> properly. Nothing there. Try somewhere you have not turned upside down yet.");
+      : "Already searched the <b>"+obj.label.toLowerCase()+"</b> properly, it is still wide open. Nothing there. Try somewhere you have not turned upside down yet.";
     return;
   }
+  var fromStage=stage;
   stage++; S.searchState[key]=stage; S.taps++;
   var action=obj.actions[Math.min(stage-1, obj.actions.length-1)];
   if(stage<plan.steps){
-    sfx("pop");
+    sfx("open");
     var promising=(clue && !S.found[clue.type]) || plan.tease;
     screenInvestigate("<b>"+action+"...</b> "
       +(promising
-        ? "Wait. Something is tucked back here. <b>Tap the "+obj.label.toLowerCase()+" again</b> to get a proper look."
-        : obj.mid+" <b>Tap it again</b> to finish searching, just to be sure."));
+        ? "Wait. Something is tucked back here, you can just see it. <b>Tap the "+obj.label.toLowerCase()+" again</b> to open it properly."
+        : obj.mid+" It is only half open, so <b>tap it again</b> to finish searching, just to be sure."),
+      key, fromStage);
     return;
   }
-  /* final step: only now is anything revealed */
+  /* final step: only now, fully open, is anything revealed inside */
   if(clue && !S.found[clue.type]){
-    S.found[clue.type]=true; S.coffee+=2; sfx("clue");
+    S.found[clue.type]=true; S.coffee+=2; sfx("open"); setTimeout(function(){ sfx("clue"); },380);
     if(S.hintArea && S.hintArea.loc===S.loc) S.hintArea=null;
     var extra = foundCount()===3
       ? " <b>That's all three clues.</b> Check Rory's notebook, interview everyone, then accuse. Remember, suspects share traits, so you need all three to be sure."
       : " <b>"+(3-foundCount())+" clue"+(foundCount()===2?"":"s")+" still hidden</b> somewhere in town. Keep searching.";
-    screenInvestigate("<b>"+action+"... and there it is!</b> "+clue.text+extra);
+    screenInvestigate("<b>"+action+"... and there it is, inside!</b> "+clue.text+extra, key, fromStage);
     toast("Evidence collected · +2 coffee cups");
   } else {
-    S.wrongSearches++; sfx("bad");
+    S.wrongSearches++; sfx("open"); setTimeout(function(){ sfx("bad"); },420);
     var penalty="";
     if(S.coffee>0){ S.coffee--; penalty=" Lorelai needs a refill after that: <b>-1 coffee cup</b>."; }
     var searchedHere=SEARCH_OBJECTS[S.loc].filter(function(o,j){
       return (S.searchState[S.loc+"-"+j]||0) >= S.searchPlan[S.loc][j].steps;
     }).length;
     screenInvestigate("<b>"+action+"...</b> "+obj.decoy+" <b>No clue here.</b>"+penalty
-      +" ("+searchedHere+" of "+SEARCH_OBJECTS[S.loc].length+" spots searched in this place.)");
+      +" ("+searchedHere+" of "+SEARCH_OBJECTS[S.loc].length+" things searched in this place.)",
+      key, fromStage);
     toast("No clue there"+(penalty?" · -1 coffee cup":""));
   }
   updateHUD();
@@ -888,18 +1446,18 @@ function useHint(){
   if(!missing.length){ toast("You have all three clues already"); return; }
   if(S.hints<=0){ toast("No hints left — solve a case to earn one"); sfx("bad"); return; }
   var c=missing[0], obj=SEARCH_OBJECTS[c.loc][c.spot];
-  var side=obj.x<50?"left":"right", row=obj.y<50?"top":"bottom";
+  var side=obj.cx<200?"left":"right", row=obj.cy<190?"top":"bottom";
   S.hints--; sfx("clue");
   var locName=LOCS.filter(function(l){return l.id===c.loc;})[0].name;
   if(S.hintArea && S.hintArea.loc===c.loc && !S.hintArea.row){
     /* second hint on the same clue narrows the area, still not the object */
     S.hintArea={loc:c.loc, side:side, row:row}; S.loc=c.loc; S.lastTap=null;
-    screenInvestigate("<b>Hint:</b> Rory's notebook narrows it to the <b>"+row+"-"+side+" area of "+locName+"</b>. "
-      +"The glowing spots are the ones to search. Which one is hiding it is still up to you.");
+    screenInvestigate("<b>Hint:</b> Rory's notebook narrows it to the <b>"+row+"-"+side+" corner of "+locName+"</b>. "
+      +"The things outlined in gold are the ones to open. Which one is hiding it is still up to you.");
   } else {
     S.hintArea={loc:c.loc, side:side, row:null}; S.loc=c.loc; S.lastTap=null;
     screenInvestigate("<b>Hint:</b> Rory's notebook says a clue is hidden somewhere on the <b>"+side+" side of "+locName+"</b>. "
-      +"Search the glowing objects properly, opening and moving things as you go.");
+      +"Open the things outlined in gold, properly, all the way.");
   }
 }
 
