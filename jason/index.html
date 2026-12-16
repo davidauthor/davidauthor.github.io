@@ -92,24 +92,32 @@
         padding: 8px 10px 10px;
         display: flex; flex-direction: column; align-items: center; gap: 6px;
         /* Board takes whatever height is left after the compact header,
-           stats, message and buttons, so the whole game fits one phone
-           screen with no scrolling and Clear always reachable. */
+           stats, instructions, message and buttons, so the whole game
+           fits one phone screen with no scrolling. */
         --board: max(220px, min(94vw, 470px,
-          calc(100dvh - 368px - max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)))));
+          calc(100dvh - 340px - max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)))));
       }
       header {
         width: var(--board); max-width: 100%;
         display: flex; align-items: center; justify-content: space-between; gap: 10px;
       }
-      .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
-      .brand .maskSvg { width: 30px; height: auto; flex: 0 0 auto; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.45)); }
+      .brand { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1 1 auto; }
+      .brand > div { min-width: 0; }
+      .brand .maskSvg { width: 28px; height: auto; flex: 0 0 auto; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.45)); }
       h1 {
         font-family: "Creepster", "Barlow Condensed", sans-serif;
-        font-size: clamp(22px, 6vw, 30px); line-height: 1; margin: 0; letter-spacing: 0.02em;
+        /* Sized off the board, not the screen: on a short phone the board
+           (and header) shrink, and the title must shrink with them so it
+           never runs underneath the sound and pause buttons. */
+        font-size: clamp(16px, calc(var(--board) * 0.058), 28px);
+        line-height: 1; margin: 0; letter-spacing: 0.01em;
         font-weight: 400; text-shadow: 2px 2px 0 rgba(143, 26, 32, 0.75);
-        white-space: nowrap;
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
       }
-      .brand p { margin: 1px 0 0; color: var(--muted); font-size: 12.5px; font-weight: 600; letter-spacing: 0.04em; white-space: nowrap; }
+      .brand p {
+        margin: 1px 0 0; color: var(--muted); font-size: 12.5px; font-weight: 600; letter-spacing: 0.04em;
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      }
       .topbtns { display: flex; gap: 7px; flex: 0 0 auto; }
       .iconbtn {
         width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--panel-line);
@@ -129,6 +137,7 @@
       .pill .lab { display: block; font-size: 9.5px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
       .pill .val { display: block; font-family: "Barlow Condensed", sans-serif; font-size: 18px; font-weight: 700; line-height: 1.05; font-variant-numeric: tabular-nums; }
       .pill .val .of { color: var(--muted); font-size: 16px; }
+      .pill .val .heart { color: var(--accent); }
 
       .segmented {
         width: var(--board); max-width: 100%;
@@ -172,16 +181,13 @@
         color: rgba(26, 22, 38, 0.78); pointer-events: none;
       }
       .cell .xmark.auto { font-size: calc(var(--cell) * 0.36); color: rgba(26, 22, 38, 0.34); font-weight: 600; }
+      /* A searched square that was empty: a big red miss. */
+      .cell .xmark.miss { color: rgba(143, 26, 32, 0.92); }
       .cell .maskSvg { width: 80%; height: auto; max-height: 90%; pointer-events: none; filter: drop-shadow(0 3px 4px rgba(0,0,0,0.4)); }
       .cell.pop .maskSvg { animation: pop 0.22s ease-out; }
       @keyframes pop { 0% { transform: scale(0.4) rotate(-7deg);} 60% { transform: scale(1.14) rotate(2deg);} 100% { transform: scale(1);} }
-      .cell.conflict { z-index: 1; }
-      .cell.conflict::after {
-        content: ""; position: absolute; inset: 2px; border: 3px solid var(--accent); border-radius: 8px;
-        pointer-events: none; animation: pulse 0.7s ease-in-out infinite alternate;
-      }
-      .cell.conflict .maskSvg { filter: drop-shadow(0 0 7px rgba(192, 39, 45, 0.95)); }
-      @keyframes pulse { from { opacity: 0.45;} to { opacity: 1;} }
+      /* Jasons revealed after the last life is lost. */
+      .cell.revealed .maskSvg { opacity: 0.55; filter: grayscale(0.55) drop-shadow(0 0 6px rgba(192, 39, 45, 0.8)); }
       .cell.hinted::before {
         content: ""; position: absolute; inset: 3px; border: 2.5px dashed rgba(160, 105, 0, 0.85);
         border-radius: 8px; pointer-events: none;
@@ -212,39 +218,13 @@
       }
       .controls button {
         background: var(--btn); color: var(--btn-ink); border: 1px solid var(--panel-line);
-        font-size: 17px; display: flex; align-items: center; justify-content: center; gap: 5px; padding: 5px 2px;
+        font-size: 16px; display: flex; align-items: center; justify-content: center; gap: 4px; padding: 5px 2px;
+        white-space: nowrap;
       }
-      .controls button svg { width: 18px; height: 18px; flex: 0 0 auto; }
+      .controls button svg { width: 17px; height: 17px; flex: 0 0 auto; }
+      .controls button#howBtn { font-size: 15.5px; }
       .controls button:active, .bigbtn:active, .ghostbtn:active { transform: scale(0.97); }
       .controls button:disabled { opacity: 0.38; cursor: default; transform: none; }
-      .controls button.attention {
-        outline: 3px solid var(--gold); outline-offset: 2px;
-        animation: pulse 0.7s ease-in-out infinite alternate;
-      }
-
-      .subcontrols {
-        width: var(--board); max-width: 100%;
-        display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      }
-      .toggle {
-        display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 3px 6px;
-        background: none; border: 0; color: var(--ink); font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer;
-      }
-      .toggle .track {
-        width: 48px; height: 28px; border-radius: 999px; background: rgba(140, 160, 150, 0.45);
-        position: relative; transition: background 0.18s; flex: 0 0 auto;
-      }
-      .toggle .track::after {
-        content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%;
-        background: #f4f6f2; box-shadow: 0 2px 5px rgba(0,0,0,0.35); transition: left 0.18s;
-      }
-      .toggle[aria-pressed="true"] .track { background: #2e7d4f; }
-      .toggle[aria-pressed="true"] .track::after { left: 23px; }
-      .howbtn {
-        min-height: 40px; padding: 5px 14px; border-radius: 999px; cursor: pointer;
-        background: var(--pill); color: var(--ink); border: 1px solid var(--panel-line);
-        font-family: inherit; font-size: 15px; font-weight: 700;
-      }
       footer {
         width: var(--board); max-width: 100%; text-align: center;
         color: var(--muted); font-size: 13px; line-height: 1.45; margin: 0;
@@ -303,14 +283,14 @@
       }
       #toast.show { opacity: 1; transform: translate(-50%, 0); }
 
-      button:focus-visible, .toggle:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+      button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
       /* Short phone screens (the app header eats the top): drop the
          subtitle and footer so every button stays on screen. */
       @media (max-height: 920px) {
         .brand p, footer { display: none; }
       }
       @media (prefers-reduced-motion: reduce) {
-        .fog, .loadingmask, .cell.conflict::after, .controls button.attention { animation: none; }
+        .fog, .loadingmask { animation: none; }
         .cell.pop .maskSvg { animation: none; }
         #toast { transition: none; }
       }
@@ -342,7 +322,7 @@
         <div class="pill"><span class="lab">Level</span><span class="val" id="statLevel">1</span></div>
         <div class="pill"><span class="lab">Time</span><span class="val" id="statTime">0:00</span></div>
         <div class="pill"><span class="lab">Jasons</span><span class="val" id="statMasks">0<span class="of">/6</span></span></div>
-        <div class="pill"><span class="lab">Hints</span><span class="val" id="statHints">0</span></div>
+        <div class="pill"><span class="lab">Lives</span><span class="val" id="statLives"><span class="heart">♥</span> 5</span></div>
       </section>
 
       <div class="segmented" role="group" aria-label="Puzzle size">
@@ -352,42 +332,32 @@
         <button type="button" data-size="9"><span class="nm">Nightmare</span><span class="sz">9 by 9</span></button>
       </div>
 
-      <p class="rule">One Jason in every <b>row</b>, <b>column</b> and <b>colour</b>. Jasons can't touch, even at the corners.</p>
+      <p class="rule"><b>Tap a square to search.</b> One Jason hides in every <b>row</b>, <b>column</b> and <b>colour</b>, and none of them touch.</p>
 
       <div class="boardWrap">
         <div id="board" role="grid" aria-label="Puzzle board"></div>
         <div id="confetti" aria-hidden="true"></div>
       </div>
 
-      <p id="message" aria-live="polite">Jason is hiding the masks…</p>
+      <p id="message" aria-live="polite">Tap a square to search for a hidden Jason.</p>
 
       <div class="controls">
-        <button type="button" id="undoBtn">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5 4 9l4 4"/><path d="M4 9h9a7 7 0 0 1 0 14h-3"/></svg>
-          Undo
-        </button>
         <button type="button" id="hintBtn">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 1 3.5 10.9c-.7.5-1 1.2-1 2.1h-5c0-.9-.3-1.6-1-2.1A6 6 0 0 1 12 3Z"/></svg>
           Hint
         </button>
-        <button type="button" id="clearBtn">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
-          Clear
+        <button type="button" id="restartBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.3-5.6"/><path d="M4 3v4h4"/></svg>
+          Restart
         </button>
         <button type="button" id="newBtn">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 3v4h-4"/></svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
           New
         </button>
+        <button type="button" id="howBtn">How to play</button>
       </div>
 
-      <div class="subcontrols">
-        <button type="button" class="toggle" id="autoBtn" aria-pressed="true">
-          <span class="track" aria-hidden="true"></span> Auto ✕
-        </button>
-        <button type="button" class="howbtn" id="howBtn">How to play</button>
-      </div>
-
-      <footer>Tap once for ✕, tap again for Jason, drag to paint ✕s. A fan-made puzzle.</footer>
+      <footer>Tap to search. A miss costs a life. A fan-made puzzle.</footer>
     </main>
 
     <div class="overlay solid" id="overlay" hidden>
@@ -637,14 +607,15 @@
 
       var n = 6;
       var region = [], solution = [], colours = [];
-      var grid = [];               /* 0 empty, 1 X, 2 Jason */
+      var grid = [];               /* 0 not searched, 1 searched and empty, 2 Jason found */
       var hinted = {};             /* idx -> true */
       var cells = [];
-      var level = 1, solvedCount = 0, hintsUsed = 0;
-      var autoX = true, soundOn = true;
-      var won = false, boardLocked = false;
-      var undoStack = [];
-      var lastPlaced = -1;
+      var level = 1, solvedCount = 0, hintsUsed = 0, mistakes = 0;
+      var MAX_LIVES = 5;
+      var soundOn = true;
+      var won = false, gameOver = false, revealedAll = false, boardLocked = false;
+      var notice = null;           /* { text, cls } shown under the board */
+      var lastFound = -1;
 
       var elapsedBase = 0, timerStart = null, timerInt = null;
       function elapsedMs() { return elapsedBase + (timerStart ? Date.now() - timerStart : 0); }
@@ -655,7 +626,7 @@
         return (h ? h + ":" : "") + mm + ":" + String(sec).padStart(2, "0");
       }
       function startTimer() {
-        if (timerStart || won) return;
+        if (timerStart || won || gameOver) return;
         timerStart = Date.now();
         timerInt = setInterval(function () {
           document.getElementById("statTime").textContent = fmtTime(elapsedMs());
@@ -698,6 +669,11 @@
         else if (name === "clear") tone(170, 0.07, "sine", 0.04, 0, 120);
         else if (name === "bad") tone(104, 0.2, "sawtooth", 0.045, 0, 82);
         else if (name === "hint") { tone(660, 0.12, "sine", 0.05); tone(880, 0.16, "sine", 0.05, 0.1); }
+        else if (name === "lose") {
+          tone(196, 0.4, "triangle", 0.08, 0);
+          tone(147, 0.45, "triangle", 0.08, 0.28);
+          tone(98, 0.9, "sine", 0.11, 0.56);
+        }
         else if (name === "win") {
           tone(392, 0.34, "triangle", 0.07, 0);
           tone(311, 0.34, "triangle", 0.07, 0.22);
@@ -745,23 +721,13 @@
         for (var i = 0; i < n * n; i++) if (grid[i] === 2) out.push(i);
         return out;
       }
-      function computeConflicts(masks) {
-        var bad = {}, reasons = {};
-        for (var a = 0; a < masks.length; a++) for (var b = a + 1; b < masks.length; b++) {
-          var i = masks[a], j = masks[b];
-          var ri = Math.floor(i / n), ci = i % n, rj = Math.floor(j / n), cj = j % n;
-          var reason = null;
-          if (Math.abs(ri - rj) <= 1 && Math.abs(ci - cj) <= 1) reason = "touching";
-          else if (ri === rj) reason = "row";
-          else if (ci === cj) reason = "column";
-          else if (region[i] === region[j]) reason = "colour";
-          if (reason) { bad[i] = 1; bad[j] = 1; reasons[reason] = 1; }
-        }
-        return { bad: bad, reasons: reasons };
-      }
+      function isJason(idx) { return solution[Math.floor(idx / n)] === idx % n; }
+      function livesLeft() { return Math.max(0, MAX_LIVES - mistakes); }
+      /* Squares a found Jason rules out: his row, column, colour and
+         every touching square. No hidden Jason can be in any of them,
+         so they get a faint ✕ and searching one costs nothing. */
       function computeAutoX(masks) {
         var auto = {};
-        if (!autoX) return auto;
         masks.forEach(function (idx) {
           var r = Math.floor(idx / n), c = idx % n, reg = region[idx];
           for (var i = 0; i < n * n; i++) {
@@ -774,186 +740,159 @@
         return auto;
       }
 
-      /* A board is stuck when some row, column or colour has no Jason
-         and every square in it is ✕'d out, so Jason has nowhere to go. */
-      function boardStuck(masks) {
-        if (masks.length >= n) return false;
-        var groups = [], r, c, i;
-        for (r = 0; r < n; r++) { var row = []; for (c = 0; c < n; c++) row.push(r * n + c); groups.push(row); }
-        for (c = 0; c < n; c++) { var col = []; for (r = 0; r < n; r++) col.push(r * n + c); groups.push(col); }
-        for (i = 0; i < n; i++) {
-          var reg = [];
-          for (var j = 0; j < n * n; j++) if (region[j] === i) reg.push(j);
-          groups.push(reg);
-        }
-        return groups.some(function (g) {
-          var hasJason = g.some(function (idx) { return grid[idx] === 2; });
-          var hasOpen = g.some(function (idx) { return grid[idx] === 0; });
-          return !hasJason && !hasOpen;
-        });
-      }
-
       function render() {
         var masks = maskPositions();
-        var conflicts = computeConflicts(masks);
         var auto = computeAutoX(masks);
-        var stuck = !won && boardStuck(masks);
-        var allX = masks.length === 0 && grid.every(function (v) { return v === 1; });
-        var anyX = grid.some(function (v) { return v === 1; });
-        document.getElementById("clearBtn").classList.toggle("attention", stuck);
         for (var i = 0; i < n * n; i++) {
           var cell = cells[i];
           if (!cell) continue;
-          var state = grid[i] === 2 ? "mask" : grid[i] === 1 ? "x" : auto[i] ? "autox" : "empty";
-          var sig = state + "|" + (conflicts.bad[i] ? "bad" : "") + "|" + (hinted[i] ? "hint" : "");
+          var hidden = revealedAll && grid[i] === 0 && isJason(i);
+          var state = grid[i] === 2 ? "mask" : hidden ? "revealed" :
+                      grid[i] === 1 ? "miss" : auto[i] ? "autox" : "empty";
+          var sig = state + "|" + (hinted[i] ? "hint" : "");
           if (cell.dataset.sig !== sig) {
             cell.dataset.sig = sig;
             cell.innerHTML =
-              state === "mask" ? maskSVG("") :
-              state === "x" ? '<span class="xmark" aria-hidden="true">✕</span>' :
+              state === "mask" || state === "revealed" ? maskSVG("") :
+              state === "miss" ? '<span class="xmark miss" aria-hidden="true">✕</span>' :
               state === "autox" ? '<span class="xmark auto" aria-hidden="true">✕</span>' : "";
-            cell.classList.toggle("conflict", !!conflicts.bad[i]);
             cell.classList.toggle("hinted", !!hinted[i] && grid[i] === 2);
+            cell.classList.toggle("revealed", state === "revealed");
             var r = Math.floor(i / n) + 1, c = (i % n) + 1;
             cell.setAttribute("aria-label",
               "Row " + r + ", column " + c + ", " + colours[region[i]].name + " area, " +
-              (state === "mask" ? "Jason placed" : state === "x" ? "marked with an X" :
-               state === "autox" ? "ruled out" : "empty"));
+              (state === "mask" ? "Jason found" :
+               state === "revealed" ? "Jason was hiding here" :
+               state === "miss" ? "searched, empty" :
+               state === "autox" ? "ruled out, Jason can't be here" : "not searched yet"));
           }
-          cell.classList.toggle("pop", i === lastPlaced && grid[i] === 2);
+          cell.classList.toggle("pop", i === lastFound && grid[i] === 2);
         }
         document.getElementById("statLevel").textContent = level;
         document.getElementById("statMasks").innerHTML = masks.length + '<span class="of">/' + n + "</span>";
-        document.getElementById("statHints").textContent = hintsUsed;
-        document.getElementById("undoBtn").disabled = undoStack.length === 0;
+        document.getElementById("statLives").innerHTML =
+          '<span class="heart">♥</span> ' + livesLeft();
         document.querySelectorAll(".segmented button").forEach(function (b) {
           b.classList.toggle("on", Number(b.dataset.size) === n);
           b.setAttribute("aria-pressed", Number(b.dataset.size) === n ? "true" : "false");
         });
 
-        if (!won) {
-          var msg = "", cls = "";
-          if (allX) { msg = "Every square is ✕. Tap Clear to start again."; cls = "warn"; }
-          else if (stuck) { msg = "No room left for a Jason. Tap Undo, or Clear."; cls = "warn"; }
-          else if (conflicts.reasons.touching) { msg = "Two Jasons are touching. They need their space."; cls = "warn"; }
-          else if (conflicts.reasons.row) { msg = "Two Jasons share a row. One per row, remember."; cls = "warn"; }
-          else if (conflicts.reasons.column) { msg = "Two Jasons share a column. One per column."; cls = "warn"; }
-          else if (conflicts.reasons.colour) { msg = "Two Jasons share a colour. One per colour."; cls = "warn"; }
-          else if (masks.length === 0 && anyX) msg = "Tap a ✕ again to place Jason there.";
-          else if (masks.length === 0) msg = "Tap a square once for ✕, again to place Jason.";
-          else if (masks.length === n - 1) { msg = "One Jason left to find. He's close…"; cls = "good"; }
-          else msg = masks.length + " of " + n + " Jasons placed. Keep going.";
+        if (!won && !gameOver) {
+          var msg, cls = "";
+          if (notice) { msg = notice.text; cls = notice.cls; }
+          else if (masks.length === 0 && mistakes === 0) msg = "Tap a square to search for a hidden Jason.";
+          else if (masks.length === n - 1) { msg = "One Jason left hiding. He's close…"; cls = "good"; }
+          else msg = masks.length + " of " + n + " Jasons found. Keep searching.";
           messageEl.textContent = msg;
           messageEl.className = cls;
         }
-        return { masks: masks, conflicts: conflicts };
+        return { masks: masks };
       }
 
-      /* ---------- moves ---------- */
-      function pushUndo() {
-        undoStack.push({ grid: grid.slice(), hinted: Object.assign({}, hinted), hints: hintsUsed });
-        if (undoStack.length > 120) undoStack.shift();
+      /* ---------- searching ---------- */
+      function resetBoardState() {
+        grid = new Array(n * n).fill(0);
+        hinted = {}; mistakes = 0; hintsUsed = 0; lastFound = -1;
+        won = false; gameOver = false; revealedAll = false;
+        boardLocked = false; notice = null;
       }
-      function afterMove(placedMask) {
-        var state = render();
-        if (placedMask && Object.keys(state.conflicts.bad).length) sfx("bad");
-        if (!won && state.masks.length === n && Object.keys(state.conflicts.bad).length === 0) {
+      function afterSearch() {
+        var found = maskPositions().length;
+        if (!won && found === n) {
           won = true;
           boardLocked = true;
           solvedCount++;
           pauseTimer();
+          render();
           messageEl.textContent = "You found every last one of them.";
           messageEl.className = "good";
           sfx("win");
           confetti();
-          setTimeout(showWin, 650);
+          setTimeout(showWin, 700);
+          return;
         }
-      }
-      function cycleCell(idx) {
-        if (boardLocked) return;
-        pushUndo();
-        lastPlaced = -1;
-        /* A square already showing an auto ✕ counts as ✕'d, so one tap
-           there places Jason, same as tapping your own ✕. */
-        var showingAutoX = grid[idx] === 0 && computeAutoX(maskPositions())[idx];
-        if (grid[idx] === 0 && !showingAutoX) { grid[idx] = 1; sfx("x"); }
-        else if (grid[idx] === 1 || showingAutoX) { grid[idx] = 2; lastPlaced = idx; sfx("mask"); }
-        else { grid[idx] = 0; delete hinted[idx]; sfx("clear"); }
-        afterMove(grid[idx] === 2);
-      }
-      function toggleMask(idx) {
-        if (boardLocked) return;
-        pushUndo();
-        lastPlaced = -1;
-        if (grid[idx] === 2) { grid[idx] = 0; delete hinted[idx]; sfx("clear"); }
-        else { grid[idx] = 2; lastPlaced = idx; sfx("mask"); }
-        afterMove(grid[idx] === 2);
-      }
-
-      /* Queens-style input, exactly like the cat game:
-         tap once for ✕, tap again for Jason, tap again to clear;
-         drag to paint ✕s. A drag only starts painting once the finger
-         has deliberately slid into another square, it only ever paints
-         empty squares (never over a Jason or an auto ✕), it stops if
-         the finger leaves the board, and one whole drag is one Undo.
-         So a stray swipe or a wobbly tap can't fill the board. */
-      var press = null, lastPaintSfx = 0;
-      function cellAtPoint(x, y) {
-        var el = document.elementFromPoint(x, y);
-        var cell = el && el.closest ? el.closest(".cell") : null;
-        return cell ? Number(cell.dataset.idx) : -1;
-      }
-      function paintCell(idx) {
-        if (idx < 0 || grid[idx] !== 0 || press.auto[idx]) return;
-        grid[idx] = 1;
-        lastPlaced = -1;
-        var now = Date.now();
-        if (now - lastPaintSfx > 70) { lastPaintSfx = now; sfx("x"); }
+        if (!gameOver && livesLeft() <= 0) {
+          gameOver = true;
+          boardLocked = true;
+          revealedAll = true;
+          pauseTimer();
+          render();
+          messageEl.textContent = "Out of lives. The Jasons still hiding are showing now.";
+          messageEl.className = "warn";
+          sfx("lose");
+          setTimeout(showGameOver, 950);
+          return;
+        }
         render();
       }
+      function searchCell(idx) {
+        if (boardLocked) return;
+        lastFound = -1;
+        if (grid[idx] === 2) {
+          notice = { text: "You already found that Jason.", cls: "good" };
+          sfx("clear"); render(); return;
+        }
+        if (grid[idx] === 1) {
+          notice = { text: "Already searched there. It was empty.", cls: "" };
+          sfx("clear"); render(); return;
+        }
+        if (computeAutoX(maskPositions())[idx]) {
+          notice = { text: "That square's ruled out. Jason can't be there, and it costs you nothing.", cls: "" };
+          sfx("clear"); render(); return;
+        }
+        if (isJason(idx)) {
+          grid[idx] = 2;
+          lastFound = idx;
+          var found = maskPositions().length;
+          notice = found === n - 1
+            ? { text: "Found one! One Jason left hiding.", cls: "good" }
+            : { text: "Found one! " + found + " of " + n + " Jasons found.", cls: "good" };
+          sfx("mask");
+        } else {
+          grid[idx] = 1;
+          mistakes++;
+          var lives = livesLeft();
+          notice = lives > 1
+            ? { text: "Empty. That's a miss, " + lives + " lives left.", cls: "warn" }
+            : lives === 1
+              ? { text: "Empty. One life left. Careful…", cls: "warn" }
+              : { text: "Empty. That was your last life.", cls: "warn" };
+          sfx("bad");
+        }
+        afterSearch();
+      }
+      /* Tap only, one square at a time: a tap searches that square.
+         There is deliberately no drag or swipe searching: sliding a
+         finger across the board (trying to scroll, or a wobbly tap)
+         cancels the tap and changes nothing, so one stray swipe can
+         never search half the board and burn every life. */
+      var press = null;
+      var TAP_SLOP = 14; /* px a finger may drift and still count as a tap */
       boardEl.addEventListener("pointerdown", function (e) {
         var cell = e.target.closest(".cell");
         if (!cell || boardLocked || press) return;
+        if (e.pointerType === "mouse" && e.button !== 0) return;
         e.preventDefault();
-        var idx = Number(cell.dataset.idx);
-        if (e.button === 2) { toggleMask(idx); return; }
-        if (e.button !== 0 && e.pointerType === "mouse") return;
-        var auto = computeAutoX(maskPositions());
         press = {
-          id: e.pointerId, idx: idx, x: e.clientX, y: e.clientY,
-          auto: auto,
-          canPaint: grid[idx] === 0 && !auto[idx],
-          painting: false, dead: false
+          id: e.pointerId,
+          idx: Number(cell.dataset.idx),
+          x: e.clientX, y: e.clientY,
+          slid: false
         };
       });
       window.addEventListener("pointermove", function (e) {
-        if (!press || e.pointerId !== press.id || boardLocked || press.dead) return;
-        var idx = cellAtPoint(e.clientX, e.clientY);
-        if (!press.painting) {
-          if (!press.canPaint || idx < 0 || idx === press.idx) return;
-          var dx = e.clientX - press.x, dy = e.clientY - press.y;
-          var cellSize = boardEl.clientWidth / n;
-          if (Math.sqrt(dx * dx + dy * dy) < Math.max(24, cellSize * 0.5)) return;
-          press.painting = true;
-          pushUndo();
-          paintCell(press.idx);
-          paintCell(idx);
-        } else if (idx < 0) {
-          press.dead = true; /* finger left the board: stop painting */
-        } else {
-          paintCell(idx);
-        }
+        if (!press || e.pointerId !== press.id || press.slid) return;
+        var dx = e.clientX - press.x, dy = e.clientY - press.y;
+        if (dx * dx + dy * dy > TAP_SLOP * TAP_SLOP) press.slid = true;
       });
       window.addEventListener("pointerup", function (e) {
         if (!press || e.pointerId !== press.id) return;
         var start = press;
         press = null;
-        if (boardLocked || start.painting) return;
+        if (boardLocked || start.slid) return;
         var dx = e.clientX - start.x, dy = e.clientY - start.y;
-        var dist = Math.sqrt(dx * dx + dy * dy);
-        if (cellAtPoint(e.clientX, e.clientY) === start.idx || dist < 20) {
-          cycleCell(start.idx);
-        }
+        if (dx * dx + dy * dy > TAP_SLOP * TAP_SLOP) return;
+        searchCell(start.idx);
       });
       window.addEventListener("pointercancel", function (e) {
         if (press && e.pointerId === press.id) press = null;
@@ -963,7 +902,7 @@
       boardEl.addEventListener("click", function (e) {
         if (e.detail !== 0) return; /* keyboard Enter/Space only; pointer handled above */
         var cell = e.target.closest(".cell");
-        if (cell) cycleCell(Number(cell.dataset.idx));
+        if (cell) searchCell(Number(cell.dataset.idx));
       });
       boardEl.addEventListener("keydown", function (e) {
         var cell = e.target.closest(".cell");
@@ -977,25 +916,22 @@
       });
 
       /* ---------- controls ---------- */
-      document.getElementById("undoBtn").addEventListener("click", function () {
-        if (!undoStack.length || boardLocked) return;
-        var prev = undoStack.pop();
-        grid = prev.grid; hinted = prev.hinted; hintsUsed = prev.hints; lastPlaced = -1;
-        sfx("clear");
+      function doRestart() {
+        resetBoardState();
+        resetTimer();
         render();
-      });
-      document.getElementById("clearBtn").addEventListener("click", function () {
-        if (boardLocked) return;
-        if (grid.every(function (v) { return v === 0; })) { toast("Board's already clear."); return; }
-        pushUndo();
-        grid = new Array(n * n).fill(0);
-        hinted = {}; lastPlaced = -1;
-        sfx("clear");
-        render();
-        toast("Cleared. Undo brings it all back if that was a mistake.");
+        startTimer();
+        toast("Fresh start. Same hiding spots, " + MAX_LIVES + " lives.");
+      }
+      document.getElementById("restartBtn").addEventListener("click", function () {
+        if (hasProgress() && !won && !gameOver) {
+          showConfirm("Restart this puzzle?",
+            "Found Jasons and misses will reset. Same hiding spots, lives back to " + MAX_LIVES + ".",
+            "Yes, restart", doRestart);
+        } else doRestart();
       });
       document.getElementById("hintBtn").addEventListener("click", function () {
-        if (boardLocked || won) return;
+        if (boardLocked || won || gameOver) return;
         var missing = [];
         for (var r = 0; r < n; r++) {
           var idx = r * n + solution[r];
@@ -1003,32 +939,13 @@
         }
         if (!missing.length) return;
         var pick = missing[Math.floor(Math.random() * missing.length)];
-        pushUndo();
-        /* Remove any Jason that would clash with the hinted one. */
-        var pr = Math.floor(pick / n), pc = pick % n, preg = region[pick];
-        for (var i = 0; i < n * n; i++) {
-          if (grid[i] !== 2 || i === pick) continue;
-          var ri = Math.floor(i / n), ci = i % n;
-          if (ri === pr || ci === pc || region[i] === preg ||
-              (Math.abs(ri - pr) <= 1 && Math.abs(ci - pc) <= 1)) {
-            grid[i] = 0; delete hinted[i];
-          }
-        }
         grid[pick] = 2;
         hinted[pick] = 1;
         hintsUsed++;
-        lastPlaced = pick;
+        lastFound = pick;
+        notice = { text: "Hint used. There's one of them, gold ring and all.", cls: "good" };
         sfx("hint");
-        afterMove(true);
-        if (!won) toast("There's one. The gold ring marks the hint.");
-      });
-
-      var autoBtn = document.getElementById("autoBtn");
-      autoBtn.addEventListener("click", function () {
-        autoX = !autoX;
-        autoBtn.setAttribute("aria-pressed", autoX ? "true" : "false");
-        render();
-        toast(autoX ? "Auto ✕ on. Ruled-out squares mark themselves." : "Auto ✕ off. You're on your own out there.");
+        afterSearch();
       });
 
       var soundBtn = document.getElementById("soundBtn");
@@ -1050,7 +967,7 @@
       function hasProgress() { return grid.some(function (v) { return v !== 0; }); }
 
       document.getElementById("newBtn").addEventListener("click", function () {
-        if (hasProgress() && !won) {
+        if (hasProgress() && !won && !gameOver) {
           showConfirm("Start a new puzzle?", "This board will be gone and Jason will hide somewhere new.",
             "Yes, new puzzle", function () { startPuzzle(n); });
         } else startPuzzle(n);
@@ -1058,9 +975,9 @@
       document.querySelectorAll(".segmented button").forEach(function (b) {
         b.addEventListener("click", function () {
           var size = Number(b.dataset.size);
-          if (size === n && !won) { toast("You're already on " + n + " by " + n + ". Tap New for a fresh board."); return; }
+          if (size === n && !won && !gameOver) { toast("You're already on " + n + " by " + n + ". Tap New for a fresh board."); return; }
           var names = { 6: "Easy", 7: "Medium", 8: "Hard", 9: "Nightmare" };
-          if (hasProgress() && !won) {
+          if (hasProgress() && !won && !gameOver) {
             showConfirm("Switch to " + names[size] + "?", "This board will be gone. Jason hides " + size + " masks on " + names[size] + ".",
               "Yes, switch", function () { startPuzzle(size); });
           } else startPuzzle(size);
@@ -1082,7 +999,7 @@
         overlayEl.hidden = true;
         panelEl.innerHTML = "";
         overlayKind = null;
-        if (!won) startTimer();
+        if (!won && !gameOver) startTimer();
       }
       overlayEl.addEventListener("pointerdown", function (e) {
         if (e.target === overlayEl && overlayKind !== "loading") closeOverlay();
@@ -1104,45 +1021,41 @@
       }
       function showPause() {
         if (won) { showWin(); return; }
+        if (gameOver) { showGameOver(); return; }
         openOverlay(
           maskSVG("big") +
           '<h2 id="panelTitle">Paused</h2>' +
           '<p>Jason is catching his breath by the lake.</p>' +
           '<p class="dim">Level ' + level + ' · ' + n + ' by ' + n + ' · ' + fmtTime(elapsedMs()) +
-            ' · ' + solvedCount + ' solved this session</p>' +
+            ' · ' + maskPositions().length + ' of ' + n + ' found · ' + livesLeft() +
+            (livesLeft() === 1 ? ' life' : ' lives') + ' left</p>' +
           '<button type="button" class="bigbtn" id="ovResume">Keep playing</button>' +
           '<button type="button" class="ghostbtn" id="ovRestart">Restart this puzzle</button>' +
           '<button type="button" class="ghostbtn" id="ovHow">How to play</button>' +
           '<button type="button" class="ghostbtn" id="ovCopy">Copy my progress</button>',
           "pause", true);
         wire("ovResume", closeOverlay);
-        wire("ovRestart", function () {
-          grid = new Array(n * n).fill(0);
-          hinted = {}; undoStack = []; hintsUsed = 0; lastPlaced = -1;
-          resetTimer(); closeOverlay(); render();
-          toast("Fresh start. Same hiding spots.");
-        });
+        wire("ovRestart", function () { closeOverlay(); doRestart(); });
         wire("ovHow", function () { showHow(true); });
         wire("ovCopy", function () { copyResult(false); });
       }
       function showHow(fromPause) {
         openOverlay(
           '<h2 id="panelTitle">How to play</h2>' +
-          '<p>Jason is hiding all over camp. Find every mask.</p>' +
+          '<p>The Jasons are hiding in the board. Tap squares to search and find every one.</p>' +
           '<ul class="rules">' +
-          '<li><span class="dot">1</span><span>Exactly <b>one Jason in every row</b>.</span></li>' +
-          '<li><span class="dot">2</span><span>Exactly <b>one Jason in every column</b>.</span></li>' +
-          '<li><span class="dot">3</span><span>Exactly <b>one Jason in every colour</b>.</span></li>' +
-          '<li><span class="dot">4</span><span><b>No two Jasons can touch</b>, not even at the corners.</span></li>' +
+          '<li><span class="dot">1</span><span>Exactly <b>one Jason hides in every row</b>.</span></li>' +
+          '<li><span class="dot">2</span><span>Exactly <b>one Jason hides in every column</b>.</span></li>' +
+          '<li><span class="dot">3</span><span>Exactly <b>one Jason hides in every colour</b>.</span></li>' +
+          '<li><span class="dot">4</span><span><b>No two Jasons touch</b>, not even at the corners.</span></li>' +
           '</ul>' +
           '<div class="tapbox">' +
-          '<b>Tap once</b> puts an ✕ where Jason can\'t be.<br>' +
-          '<b>Tap again</b> places Jason. <b>Tap again</b> clears the square.<br>' +
-          '<b>Drag</b> across squares to paint ✕s. Right-click places Jason straight away.<br>' +
-          'Stuck with ✕s everywhere? <b>Clear</b> wipes the board, <b>Undo</b> takes back your last tap.<br>' +
-          'Tip: start with the smallest colour. It has the fewest hiding spots.' +
+          '<b>Tap a square to search it.</b> Jason there? His mask appears, and faint ✕s rule out his row, column, colour and every touching square.<br>' +
+          'Empty? A big red ✕, and you <b>lose a life</b>. You have <b>' + MAX_LIVES + ' lives</b>.<br>' +
+          'Searching a faint ✕ or a square you already searched costs nothing.<br>' +
+          '<b>Hint</b> reveals one hidden Jason. Tip: search the smallest colour first, it has the fewest hiding spots.' +
           '</div>' +
-          '<button type="button" class="bigbtn" id="ovClose">' + (fromPause ? "Back" : "Start playing") + '</button>',
+          '<button type="button" class="bigbtn" id="ovClose">' + (fromPause ? "Back" : "Start searching") + '</button>',
           "how", true);
         wire("ovClose", function () { if (fromPause) showPause(); else closeOverlay(); });
       }
@@ -1171,10 +1084,10 @@
         openOverlay(
           maskSVG("big") +
           '<h2 id="panelTitle">You found them all</h2>' +
-          '<p>Every mask accounted for. The camp can sleep tonight.</p>' +
+          '<p>Level ' + level + ' cleared. Every mask accounted for, the camp can sleep tonight.</p>' +
           '<div class="winstats">' +
-          '<div class="pill"><span class="lab">Level</span><span class="val">' + level + '</span></div>' +
           '<div class="pill"><span class="lab">Time</span><span class="val">' + fmtTime(elapsedMs()) + '</span></div>' +
+          '<div class="pill"><span class="lab">Lives left</span><span class="val">' + livesLeft() + '</span></div>' +
           '<div class="pill"><span class="lab">Hints</span><span class="val">' + hintsUsed + '</span></div>' +
           '</div>' + sizeNote +
           '<button type="button" class="bigbtn" id="ovNext">Next level</button>' +
@@ -1189,6 +1102,24 @@
         wire("ovLook", closeOverlay);
       }
 
+      function showGameOver() {
+        var found = maskPositions().length;
+        openOverlay(
+          maskSVG("big") +
+          '<h2 id="panelTitle">Jason got you</h2>' +
+          '<p>Out of lives. You found ' + found + ' of ' + n + ' Jasons before he caught up with you.</p>' +
+          '<div class="winstats">' +
+          '<div class="pill"><span class="lab">Level</span><span class="val">' + level + '</span></div>' +
+          '<div class="pill"><span class="lab">Time</span><span class="val">' + fmtTime(elapsedMs()) + '</span></div>' +
+          '<div class="pill"><span class="lab">Hints</span><span class="val">' + hintsUsed + '</span></div>' +
+          '</div>' +
+          '<button type="button" class="bigbtn" id="ovAgain">New puzzle, same level</button>' +
+          '<button type="button" class="ghostbtn" id="ovLook">Look at the board</button>',
+          "gameover", false);
+        wire("ovAgain", function () { startPuzzle(n); });
+        wire("ovLook", closeOverlay);
+      }
+
       /* ---------- copy + toast + confetti ---------- */
       var toastTimer = null;
       function toast(text) {
@@ -1200,12 +1131,14 @@
       function copyResult(finished) {
         var masks = maskPositions().length;
         var text = finished
-          ? "🔪 Jason Voorhees Puzzle: Level " + level + " (" + n + "x" + n + ") solved in " +
-            fmtTime(elapsedMs()) + " with " + hintsUsed + (hintsUsed === 1 ? " hint" : " hints") +
-            ". One Jason in every row, column and colour, and none of them touching. Think you can beat that?"
-          : "🔪 Jason Voorhees Puzzle: I'm on Level " + level + " (" + n + "x" + n + "), " +
-            masks + " of " + n + " Jasons found in " + fmtTime(elapsedMs()) +
-            ". One in every row, column and colour, none of them touching. Have a go and see if you can finish it.";
+          ? "🔪 Find the Jasons: Level " + level + " (" + n + "x" + n + ") cleared in " +
+            fmtTime(elapsedMs()) + " with " + livesLeft() + (livesLeft() === 1 ? " life" : " lives") +
+            " left and " + hintsUsed + (hintsUsed === 1 ? " hint" : " hints") +
+            ". The Jasons hide one to a row, column and colour, none of them touching. Think you can beat that?"
+          : "🔪 Find the Jasons: I'm on Level " + level + " (" + n + "x" + n + "), " +
+            masks + " of " + n + " hidden Jasons found in " + fmtTime(elapsedMs()) +
+            ", " + livesLeft() + (livesLeft() === 1 ? " life" : " lives") +
+            " left. Tap squares to search, a miss costs a life. Have a go and see if you can find them all.";
         function done() { toast("Copied. Paste it to your friends and challenge them."); }
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(text).then(done, function () { fallbackCopy(text, done); });
@@ -1244,15 +1177,14 @@
       /* ---------- start ---------- */
       function startPuzzle(size) {
         n = size;
+        press = null;
         showLoading();
         setTimeout(function () {
           var puzzle = generatePuzzle(n);
           solution = puzzle.sol;
           region = puzzle.region;
           colours = assignColours(n, region);
-          grid = new Array(n * n).fill(0);
-          hinted = {}; undoStack = []; hintsUsed = 0; lastPlaced = -1;
-          won = false; boardLocked = false;
+          resetBoardState();
           buildBoard();
           resetTimer();
           closeOverlay();
