@@ -66,7 +66,9 @@ button:focus-visible{outline:3px solid var(--mustard); outline-offset:2px}
 .hearts .off{color:#cbb59b}
 
 main{flex:1; min-height:0; display:flex; flex-direction:column; position:relative; z-index:2}
-.screen{flex:1; min-height:0; display:flex; flex-direction:column; padding:10px 12px 12px; gap:9px; animation:in .35s ease}
+.screen{flex:1; min-height:0; display:flex; flex-direction:column; padding:10px 12px 12px; gap:9px; animation:in .35s ease; overflow-y:auto}
+.screen>*{flex-shrink:0}
+.head-row p{text-align:right}
 @keyframes in{from{opacity:0; transform:translateY(8px)} to{opacity:1; transform:none}}
 h1,h2{font-family:"DM Serif Display",Georgia,serif; font-weight:400; margin:0; line-height:1.05}
 .btn{
@@ -118,14 +120,39 @@ h1,h2{font-family:"DM Serif Display",Georgia,serif; font-weight:400; margin:0; l
 .tab.on{background:var(--teal); border-color:var(--teal-d); color:#fff}
 .tab .dot{display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--mustard); margin-left:4px; vertical-align:2px; animation:pulse 1s infinite}
 @keyframes pulse{50%{transform:scale(1.5)}}
-.scene{position:relative; border-radius:18px; overflow:hidden; box-shadow:var(--shadow); border:3px solid #fff6; flex:0 1 auto}
-.scene svg{width:100%; display:block}
-.hotspot{position:absolute; width:52px; height:52px; margin:-26px 0 0 -26px; background:transparent; z-index:3}
-.hotspot i{position:absolute; inset:14px; border-radius:50%; background:#fff8; border:3px solid #fff; box-shadow:0 2px 8px #0006; display:block}
-.hotspot.glow i{background:var(--mustard); animation:pulse 1.1s infinite}
-.hotspot.found i{background:var(--good); border-color:#dff5e6}
-.hotspot span{position:absolute; left:50%; top:44px; transform:translateX(-50%); background:#2b1a0ee6; color:#ffeeda;
-  font-size:10.5px; font-weight:900; padding:2px 7px; border-radius:999px; white-space:nowrap}
+.scene{position:relative; border-radius:18px; overflow:hidden; box-shadow:var(--shadow); border:3px solid #fff6; flex:0 0 auto; height:min(302px,44dvh); min-height:252px}
+.scene svg{width:100%; height:100%; display:block}
+/* searchable objects: the clue is hidden among these, never handed over */
+.hint-area{position:absolute; z-index:1; background:#e0a32e38; border:3px dashed #e0a32e; border-radius:14px; pointer-events:none}
+.hint-area span{position:absolute; top:4px; left:50%; transform:translateX(-50%); background:#2b1a0ee6; color:#ffd98a;
+  font-size:10px; font-weight:900; letter-spacing:.08em; text-transform:uppercase; padding:2px 8px; border-radius:999px; white-space:nowrap}
+.spot{position:absolute; z-index:3; width:82px; min-height:46px; margin:-23px 0 0 -41px; padding:4px 3px 3px;
+  background:#fff7eadd; border:2px solid #c9a876; border-radius:13px; color:#33231a; line-height:1.08;
+  box-shadow:0 3px 9px #0005; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px}
+.spot b{font-size:17px; line-height:1}
+.spot span{font-size:10px; font-weight:900}
+.spot small{font-size:9px; font-weight:900; color:var(--rust); letter-spacing:2px; line-height:1}
+.spot:active{transform:scale(.94)}
+.spot.part{background:#ffe9bdf2}
+.spot.done{opacity:.52; filter:grayscale(.55)}
+.spot.found{opacity:1; filter:none; border-color:var(--good); background:#dff5e6f2}
+.spot.hinted{border-color:var(--mustard); animation:spotPulse 1s infinite}
+@keyframes spotPulse{50%{box-shadow:0 0 0 5px #e0a32e88, 0 3px 9px #0005}}
+.spot.acted{animation:wiggle .45s ease}
+@keyframes wiggle{0%{transform:rotate(0) scale(1)}25%{transform:rotate(-4deg) scale(1.12)}55%{transform:rotate(4deg) scale(1.08)}100%{transform:none}}
+@media (max-width:380px){ .spot{width:74px; margin-left:-37px} .spot span{font-size:9.5px} }
+/* Rory's notebook comparison grid */
+.screen .notebook{overflow:visible; flex:0 0 auto}
+.nb-grid{display:grid; grid-template-columns:64px 1fr 1fr 1fr; gap:4px; margin-top:4px}
+.nb-grid>div{background:#ffffff88; border:1.5px solid var(--line); border-radius:8px; padding:4px 3px;
+  font-size:10.5px; font-weight:800; line-height:1.2; text-align:center; overflow-wrap:anywhere}
+.nb-grid .nb-head{background:var(--teal); color:#fff; border-color:var(--teal-d); text-transform:uppercase; letter-spacing:.05em; font-size:10px}
+.nb-grid .nb-name{font-weight:900; text-align:left; font-size:11.5px}
+.nb-grid .yes{border-color:var(--good); background:#dff5e6; color:#1d5c38}
+.nb-grid .no{border-color:#d9a49a; background:#f7e3de; color:#8a3a2e; opacity:.85}
+.nb-grid .ruled{opacity:.5}
+.nb-grid .possible{outline:2px solid var(--mustard)}
+.nb-note{margin-top:6px}
 .dialogue{background:var(--paper); border:2px solid var(--line); border-radius:16px; padding:9px 12px; display:flex; gap:10px; align-items:flex-start; min-height:78px}
 .dialogue .duo{flex:0 0 52px}
 .dialogue .duo svg{width:52px; height:auto; display:block}
@@ -230,6 +257,135 @@ var FLAVOUR = {
   inn:["The guest book is immaculate. Someone here alphabetises for fun.","Dust-free. Suspiciously dust-free. Or just a very good inn.","A cushion, plumped within an inch of its life."],
   books:["A bookmark shaped like a tiny sword. Not evidence. Still cool.","The shop cat blinks slowly. The cat knows something. The cat always knows.","First editions and the smell of old paper. Heaven, but no clue."]
 };
+
+/* Every location is a proper search scene: 8 objects, most need opening /
+   moving / lifting before you know whether anything is hidden there. */
+var SEARCH_OBJECTS = {
+  square:[
+    {label:"Noticeboard", icon:"📌", x:13, y:24, actions:["Read the notices","Lift the flyers","Check behind the board"],
+     mid:"Knitting circle, lost cat (found), pie judging at noon. Nothing tucked here yet.",
+     decoy:"Just a flyer for Kirk's latest business. He is now a professional pumpkin polisher."},
+    {label:"Bunting", icon:"🎏", x:38, y:20, actions:["Reach up to the bunting","Untie a flag","Shake the string"],
+     mid:"The flags flap. Somewhere, Taylor is sensing a permit violation.",
+     decoy:"Nothing but flags and one very confused bee."},
+    {label:"Town sign", icon:"🪧", x:63, y:24, actions:["Check behind the sign","Wiggle the post","Look in the flowerpot"],
+     mid:"Welcome to Stars Hollow. Population: suspects.",
+     decoy:"A spare key labelled 'gazebo'. Not evidence, but very Stars Hollow."},
+    {label:"Tree hollow", icon:"🌳", x:87, y:26, actions:["Peek in the hollow","Reach in carefully","Feel around inside"],
+     mid:"Dark in there. Rory is doing the brave face. Lorelai is doing the brave noises.",
+     decoy:"Acorns. So many acorns. A squirrel is now giving you a look."},
+    {label:"Gazebo bench", icon:"🪑", x:13, y:72, actions:["Look under the bench","Move the cushion","Reach behind the slats"],
+     mid:"Crumbs and a forgotten programme from the last town meeting.",
+     decoy:"A love note carved underneath. Sweet, but not evidence."},
+    {label:"Flower bed", icon:"🌷", x:38, y:78, actions:["Part the flowers","Dig gently in the soil","Move the fallen leaves"],
+     mid:"Soil, petals, and the smell of autumn. Keep looking.",
+     decoy:"A buried toy dinosaur. Some kid is going to be thrilled one day."},
+    {label:"Gazebo steps", icon:"🪜", x:63, y:76, actions:["Check the loose step","Lift the step board","Reach underneath"],
+     mid:"The board creaks. Very mysterious. Very creaky.",
+     decoy:"A lost mitten and three bottle caps. The gazebo keeps secrets, just not this one."},
+    {label:"Pumpkin pile", icon:"🎃", x:87, y:72, actions:["Move the small pumpkins","Look behind the big one","Roll the biggest pumpkin"],
+     mid:"Pumpkins everywhere. This town does not do things by halves.",
+     decoy:"A prize ribbon from last year, wedged underneath. Not the clue."}
+  ],
+  diner:[
+    {label:"Window blinds", icon:"🪟", x:13, y:26, actions:["Peek through the blinds","Lift the blinds","Check the windowsill"],
+     mid:"The whole town square, going about its business. Suspiciously normal.",
+     decoy:"A coffee ring on the sill, shaped almost like a clue. Almost."},
+    {label:"Coffee pot", icon:"☕", x:38, y:22, actions:["Pour a coffee","Lift the coffee pot","Look under the warmer"],
+     mid:"Coffee poured. Priorities intact. Now, underneath...",
+     decoy:"Nothing but a warm ring and the will to keep investigating."},
+    {label:"Pie case", icon:"🥧", x:63, y:30, actions:["Lift the pie-case lid","Look behind the blueberry pie","Check under the cake stand"],
+     mid:"Pie. Glorious pie. Focus, detective, focus.",
+     decoy:"A slice with someone's name on it. Literally. In icing. Not evidence."},
+    {label:"Menu board", icon:"📋", x:87, y:24, actions:["Read the menu","Take the menu down","Look behind the board"],
+     mid:"Coffee, pie, more coffee. A menu after Lorelai's own heart.",
+     decoy:"An old menu from five years ago. The prices were lower. The coffee was the same."},
+    {label:"Counter drawer", icon:"🗄️", x:13, y:72, actions:["Open the counter drawer","Rummage under the menus","Empty the drawer"],
+     mid:"Menus, ketchup packets, a pen that definitely does not work.",
+     decoy:"Luke's spare cap and a mountain of receipts. No clue."},
+    {label:"Under the table", icon:"🪑", x:38, y:76, actions:["Crouch under the table","Check the table leg","Feel under the tabletop"],
+     mid:"Crumbs. A dropped sugar packet. Detective work is glamorous.",
+     decoy:"Someone's homework, abandoned mid-equation. Relatable, not evidence."},
+    {label:"Fridge", icon:"🧊", x:63, y:72, actions:["Open the fridge","Move the milk carton","Look behind the leftovers"],
+     mid:"Milk, eggs, and a tub labelled 'DO NOT TOUCH - LUKE'. Tempting.",
+     decoy:"Leftovers from Tuesday. The mystery deepens, but not in a useful way."},
+    {label:"Booth cushion", icon:"🛋️", x:87, y:74, actions:["Lift the booth cushion","Feel down the side","Check behind the backrest"],
+     mid:"Warm seat, cold trail. Keep digging.",
+     decoy:"Loose change and a hair clip. The booth gives up its secrets, none of them clues."}
+  ],
+  inn:[
+    {label:"Key board", icon:"🔑", x:13, y:26, actions:["Check the key board","Lift each key","Look behind the board"],
+     mid:"Room keys, all present and correct. Someone here runs a tight ship.",
+     decoy:"A key labelled 'mystery cupboard'. It opens nothing. Kirk made it."},
+    {label:"Window seat", icon:"🪟", x:38, y:24, actions:["Sit on the window seat","Lift the seat lid","Search the storage box"],
+     mid:"Cosy. Dangerously cosy. Detectives have napped here before.",
+     decoy:"Spare blankets, folded within an inch of their lives."},
+    {label:"Under the stairs", icon:"🚪", x:63, y:28, actions:["Open the cupboard door","Move the cleaning supplies","Look at the back of the cupboard"],
+     mid:"Mops, buckets, and the smell of polish.",
+     decoy:"A lost umbrella and a single glove. Its partner remains at large."},
+    {label:"Suitcase", icon:"🧳", x:87, y:30, actions:["Unzip the suitcase","Check the side pocket","Look under the folded clothes"],
+     mid:"A guest's suitcase. Detectives ask permission. Then they look anyway, politely.",
+     decoy:"Souvenirs and a snow globe of the gazebo. Cute, not a clue."},
+    {label:"Desk drawer", icon:"🗄️", x:13, y:72, actions:["Open the desk drawer","Move the reservation book","Search the back of the drawer"],
+     mid:"Pens, stamps, and a clipboard with its own clipboard.",
+     decoy:"A stack of 'do not disturb' signs. Message received, drawer."},
+    {label:"Guest book", icon:"📖", x:38, y:72, actions:["Flip through the guest book","Look under the cover","Check between the pages"],
+     mid:"'Lovely stay, wonderful breakfast, the innkeeper has a clipboard.'",
+     decoy:"A pressed autumn leaf between the pages. Pretty, not evidence."},
+    {label:"Plant pot", icon:"🪴", x:63, y:76, actions:["Check the plant pot","Move the leaves aside","Dig gently in the soil"],
+     mid:"The plant is judging you. Plants here have seen things.",
+     decoy:"A buried spare key, again. This inn hides keys like other towns hide gossip."},
+    {label:"Armchair cushion", icon:"🛋️", x:87, y:72, actions:["Lift the armchair cushion","Feel down the side","Check behind the chair"],
+     mid:"The comfiest chair in Stars Hollow. A trap for tired detectives.",
+     decoy:"A reading glasses case and two buttons. No clue, just comfort."}
+  ],
+  books:[
+    {label:"High shelf", icon:"📚", x:13, y:26, actions:["Move the books aside","Look behind the books","Check the end of the shelf"],
+     mid:"First editions and the smell of old paper. Heaven, with dust.",
+     decoy:"A bookmark shaped like a tiny sword. Not evidence. Still cool."},
+    {label:"Ladder", icon:"🪜", x:38, y:26, actions:["Climb the ladder","Check the top rung","Look along the top shelf"],
+     mid:"Up we go. Rory is in her natural habitat.",
+     decoy:"A cobweb with excellent taste in literature."},
+    {label:"Reading lamp", icon:"💡", x:63, y:24, actions:["Switch the lamp on","Look behind the lampshade","Check under the lamp base"],
+     mid:"Warm light, perfect for reading. And for spotting things.",
+     decoy:"A note saying 'chapter 12!!!' in excited handwriting. Not a clue."},
+    {label:"Window seat", icon:"🪟", x:87, y:30, actions:["Move the window cushions","Lift the seat lid","Search the storage box"],
+     mid:"The best seat in the shop. The cat knows it too.",
+     decoy:"A half-finished crossword. Seven across is 'gazebo', obviously."},
+    {label:"Returns trolley", icon:"🛒", x:13, y:72, actions:["Search the returns trolley","Move the stacked books","Check under the bottom shelf"],
+     mid:"Returns, reservations, and one book someone clearly loved to bits.",
+     decoy:"A library card from 1998. The fines on this would be legendary."},
+    {label:"Rug", icon:"🧶", x:38, y:78, actions:["Lift the rug corner","Roll the rug back","Look under the rug"],
+     mid:"Dust, floorboards, and detective determination.",
+     decoy:"A flattened paperclip and a very old receipt. The rug keeps small secrets."},
+    {label:"Chair cushion", icon:"🛋️", x:63, y:72, actions:["Lift the chair cushion","Feel down the side","Check behind the chair"],
+     mid:"Someone sat here for hours. The cushion remembers.",
+     decoy:"A pencil and a page of margin notes. Passionate, not evidence."},
+    {label:"Cat basket", icon:"🐱", x:87, y:74, actions:["Move the cat blanket","Look under the blanket","Apologise to the cat"],
+     mid:"The shop cat blinks slowly. The cat knows something. The cat always knows.",
+     decoy:"A toy mouse and total feline indifference. No clue."}
+  ]
+};
+var HABITS = {
+  "Luke":"refills coffee without being asked, then pretends he didn't",
+  "Sookie":"tastes everything twice and talks to her sauces",
+  "Kirk":"has a new job every day and a business card for each one",
+  "Taylor":"carries a clipboard and measures things that do not need measuring",
+  "Emily":"inspects place settings like a general inspecting troops",
+  "Paris":"makes colour-coded lists and wins arguments for sport",
+  "Lane":"taps drumbeats on every surface she passes",
+  "Dean":"carries everyone's shopping and fixes things unasked",
+  "Jess":"reads in corners and dog-ears pages to start arguments",
+  "Logan":"charms his way out of trouble and into breakfast",
+  "Miss Patty":"knows the gossip before it happens and fans herself dramatically",
+  "Babette":"talks to her cats and waves at everyone twice"
+};
+var TRAIT_SHORT = {
+  boots:"Work boots", trainers:"Red trainers", flats:"Ballet flats", wellies:"Wellies", tap:"Tap shoes",
+  cinnamon:"Cinnamon", coffee:"Coffee", lavender:"Lavender", pine:"Pine sap", vanilla:"Vanilla",
+  mustard:"Mustard", teal:"Teal", plum:"Plum", cream:"Cream", burgundy:"Burgundy"
+};
+
 var CASES = [
   {title:"The Case of the Missing Festival Pie", item:"the blueberry festival pie", place:"the town square", intro:"The prize blueberry pie vanished ten minutes before judging. Half the town is pretending not to be upset. The other half is openly upset.", sentence:"baking two replacement pies and apologising to the judges, twice"},
   {title:"The Case of the Vanished Golden Bookmark", item:"the golden bookmark", place:"the bookshop", intro:"The bookshop's golden bookmark, used for thirty years of book club, has disappeared from the counter. Book club is in chaos. Polite, well-read chaos.", sentence:"reading aloud to book club for a month and returning the bookmark with a ribbon on it"},
@@ -292,9 +448,10 @@ var DAYS = ["Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday","Monda
 
 /* ============ state ============ */
 var S = {
-  caseNum:0, solved:0, coffee:0, lives:3, hints:3, muted:false,
+  caseNum:0, solved:0, coffee:0, lives:3, hints:2, muted:false,
   cur:null, loc:"square", found:{}, tapped:{}, taps:0, eliminated:{},
-  selected:null, interviewed:{}, courtRound:0, courtTimer:null, hintSpot:null, caseOrder:[]
+  selected:null, interviewed:{}, courtRound:0, courtTimer:null, hintArea:null, caseOrder:[],
+  searchState:{}, searchPlan:{}, wrongSearches:0, lastTap:null
 };
 var main = document.getElementById("main");
 
@@ -505,10 +662,9 @@ document.getElementById("soundBtn").addEventListener("click",function(){
 /* ============ case generation ============ */
 function difficulty(n){
   return {
-    suspects: n===1?3:(n>=5?5:4),
-    glow: n===1,
-    courtRounds: n>=4?3:2,
-    courtSecs: Math.max(6, 14-n)
+    suspects: n<3?4:5,
+    courtRounds: n>=3?3:2,
+    courtSecs: Math.max(5, 12-n)
   };
 }
 function newCase(){
@@ -517,12 +673,36 @@ function newCase(){
   var tpl=CASES[S.caseOrder.pop()];
   var d=difficulty(S.caseNum);
   var people=shuffle(PEOPLE).slice(0,d.suspects);
-  var shoes=shuffle(SHOES), scents=shuffle(SCENTS), scarves=shuffle(SCARVES);
+  /* Suspects share some traits with the culprit, so one clue is never enough:
+     each innocent matches the culprit on exactly one trait and differs on the
+     other two. Only the culprit matches all three clues. */
+  var culpritTraits={shoes:pick(SHOES), scent:pick(SCENTS), scarf:pick(SCARVES)};
+  var shareOrder=shuffle([0,1,2,0,1]);
+  var culpritIdx=Math.floor(Math.random()*people.length);
+  var innocentCount=0;
   var suspects=people.map(function(p,i){
-    return {person:p, shoes:shoes[i], scent:scents[i], scarf:scarves[i],
-            alibi:pick(LOCS).name};
+    var traits;
+    if(i===culpritIdx){
+      traits={shoes:culpritTraits.shoes, scent:culpritTraits.scent, scarf:culpritTraits.scarf};
+    } else {
+      var share=shareOrder[innocentCount++ % shareOrder.length];
+      var cats=[["shoes",SHOES],["scent",SCENTS],["scarf",SCARVES]];
+      traits={};
+      cats.forEach(function(cat,ci){
+        traits[cat[0]] = (ci===share) ? culpritTraits[cat[0]]
+          : pick(cat[1].filter(function(t){ return t.id!==culpritTraits[cat[0]].id; }));
+      });
+    }
+    return {person:p, shoes:traits.shoes, scent:traits.scent, scarf:traits.scarf,
+            alibi:pick(LOCS).name, habit:HABITS[p.name]||p.quirk};
   });
-  var culprit=suspects[Math.floor(Math.random()*suspects.length)];
+  var culprit=suspects[culpritIdx];
+  suspects.forEach(function(s){
+    var witnesses=PEOPLE.filter(function(p){
+      return !suspects.some(function(x){ return x.person.name===p.name; });
+    });
+    s.witness=pick(witnesses).name;
+  });
   var clueLocs=shuffle(LOCS.map(function(l){return l.id;}));
   var clues=[
     {type:"shoes", item:culprit.shoes, loc:clueLocs[0],
@@ -532,10 +712,25 @@ function newCase(){
     {type:"scarf", item:culprit.scarf, loc:clueLocs[2],
      text:"A thread snagged and torn: <b>"+culprit.scarf.label+"</b> wool. And a witness saw that very scarf hurrying away, coffee in hand."}
   ];
-  clues.forEach(function(c){ c.spot=Math.floor(Math.random()*3); });
+  clues.forEach(function(c){ c.spot=Math.floor(Math.random()*SEARCH_OBJECTS[c.loc].length); });
   S.cur={tpl:tpl, suspects:suspects, culprit:culprit, clues:clues, diff:d,
          day:pick(DAYS), time:(8+Math.floor(Math.random()*4))+":"+(Math.random()<.5?"04":"17")+" AM"};
-  S.loc="square"; S.found={}; S.tapped={}; S.taps=0; S.eliminated={}; S.selected=null; S.interviewed={}; S.hintSpot=null;
+  S.loc="square"; S.found={}; S.tapped={}; S.taps=0; S.eliminated={}; S.selected=null; S.interviewed={};
+  S.hintArea=null; S.searchState={}; S.wrongSearches=0; S.lastTap=null;
+  /* Plan each search scene: objects need 2-3 steps, and a couple of decoys in
+     every location feel promising halfway through, then turn out to be junk. */
+  S.searchPlan={};
+  LOCS.forEach(function(l){
+    var clueHere=clues.filter(function(c){ return c.loc===l.id; })[0];
+    var plan=SEARCH_OBJECTS[l.id].map(function(){
+      return {steps:2+(Math.random()<0.4?1:0), tease:false};
+    });
+    var decoyIdx=shuffle(plan.map(function(_,i){return i;}).filter(function(i){
+      return !clueHere || i!==clueHere.spot;
+    }));
+    decoyIdx.slice(0,2).forEach(function(i){ plan[i].tease=true; });
+    S.searchPlan[l.id]=plan;
+  });
   updateHUD();
 }
 function foundCount(){ return Object.keys(S.found).length; }
@@ -550,15 +745,15 @@ function screenTitle(){
     +'<div class="title-art">'+titleArt()+'</div>'
     +'<div class="title-card"><h1>Solve Cases in<br>Stars Hollow</h1>'
     +'<div class="tag">Coffee · Clues · Courtroom drama</div></div>'
-    +'<div class="howto"><div><b>🔍</b>Tap around town to find 3 clues</div>'
+    +'<div class="howto"><div><b>🔍</b>Search drawers, cushions &amp; fridges for 3 hidden clues</div>'
     +'<div><b>☕</b>Interview the quirky townsfolk</div>'
-    +'<div><b>⚖️</b>Accuse, then win in court</div></div>'
+    +'<div><b>⚖️</b>Match the traits, accuse, win in court</div></div>'
     +'<button class="btn big" id="startBtn">Start Case 1</button>'
-    +'<p style="text-align:center;margin:0;font-size:13px;font-weight:800;color:#96755a">Lorelai &amp; Rory, mother-daughter detectives, with Benson, Stabler, Fin and Rollins on the Law &amp; Order side. Wholesome mysteries, zero gore, unlimited coffee.</p>'
+    +'<p style="text-align:center;margin:0;font-size:13px;font-weight:800;color:#96755a">Lorelai &amp; Rory, mother-daughter detectives, with Benson, Stabler, Fin and Rollins on the Law &amp; Order side. Clues are hidden, so you will have to actually look for them. Wholesome mysteries, zero gore, unlimited coffee.</p>'
     +'</section>';
   document.getElementById("startBtn").addEventListener("click",function(){
     audio(); sfx("pop");
-    S.coffee=0; S.lives=3; S.hints=3; S.solved=0; S.caseNum=0; S.caseOrder=[];
+    S.coffee=0; S.lives=3; S.hints=2; S.solved=0; S.caseNum=0; S.caseOrder=[];
     newCase(); screenCaseCard();
   });
   updateHUD();
@@ -575,7 +770,7 @@ function screenCaseCard(){
     +'<button class="btn big" id="beginBtn">Begin investigation</button>'
     +'</div></section>';
   document.getElementById("beginBtn").addEventListener("click",function(){
-    sfx("sting"); setTimeout(function(){ screenInvestigate(pick(DUO_QUIPS)); },650);
+    sfx("sting"); setTimeout(function(){ screenInvestigate("<b>Lorelai:</b> Right, we search properly. Tap the objects in each place: drawers, cushions, the fridge, all of it. Some need opening or moving first, so <b>keep tapping an object until you have searched it properly</b>. <b>Rory:</b> The clue will not just fall out because we walked in, Mum."); },650);
   });
 }
 function evidenceTray(){
@@ -588,64 +783,126 @@ function screenInvestigate(msg){
   clearInterval(S.courtTimer);
   var c=S.cur;
   var tabs=LOCS.map(function(l){
-    var hasClue=c.clues.some(function(cl){ return cl.loc===l.id && !S.found[cl.type]; });
-    var hintDot=(S.hintSpot && S.hintSpot.loc===l.id && hasClue)?'<span class="dot"></span>':"";
+    var hintDot=(S.hintArea && S.hintArea.loc===l.id)?'<span class="dot"></span>':"";
     return '<button class="tab'+(S.loc===l.id?" on":"")+'" data-loc="'+l.id+'"><small>'+l.icon+'</small>'+l.name+hintDot+'</button>';
   }).join("");
-  var spots=HOTSPOTS[S.loc].map(function(h,i){
-    var clue=clueAt(S.loc,i);
-    var cls="hotspot";
+  var overlay="";
+  if(S.hintArea && S.hintArea.loc===S.loc){
+    var left=S.hintArea.side==="left"?"1%":"51%";
+    var top=S.hintArea.row==="top"?"2%":(S.hintArea.row==="bottom"?"51%":"2%");
+    var height=S.hintArea.row?"47%":"96%";
+    overlay='<div class="hint-area" style="left:'+left+';top:'+top+';width:48%;height:'+height+'"><span>Hint area</span></div>';
+  }
+  var spots=SEARCH_OBJECTS[S.loc].map(function(o,i){
+    var key=S.loc+"-"+i, stage=S.searchState[key]||0, plan=S.searchPlan[S.loc][i];
+    var clue=clueAt(S.loc,i), done=stage>=plan.steps;
+    var cls="spot";
     if(clue && S.found[clue.type]) cls+=" found";
-    else if(clue && (c.diff.glow || (S.hintSpot && S.hintSpot.loc===S.loc && S.hintSpot.spot===i))) cls+=" glow";
-    return '<button class="'+cls+'" data-spot="'+i+'" style="left:'+h.x+'%;top:'+h.y+'%" aria-label="Search the '+h.label+'"><i></i><span>'+h.label+'</span></button>';
+    else if(done) cls+=" done";
+    else if(stage>0) cls+=" part";
+    if(S.hintArea && S.hintArea.loc===S.loc && !done
+       && ((S.hintArea.side==="left") === (o.x<50))
+       && (!S.hintArea.row || ((S.hintArea.row==="top") === (o.y<50)))) cls+=" hinted";
+    if(S.lastTap===key) cls+=" acted";
+    var badge = (clue && S.found[clue.type]) ? "<small>★ CLUE</small>"
+      : done ? "<small>✓ SEARCHED</small>"
+      : stage>0 ? "<small>"+"●".repeat(stage)+"○".repeat(plan.steps-stage)+"</small>" : "";
+    return '<button class="'+cls+'" data-spot="'+i+'" style="left:'+o.x+'%;top:'+o.y+'%" '
+      +'aria-label="Search the '+o.label+'"><b>'+o.icon+'</b><span>'+o.label+'</span>'+badge+'</button>';
   }).join("");
+  var searchedHere=SEARCH_OBJECTS[S.loc].filter(function(o,i){
+    return (S.searchState[S.loc+"-"+i]||0) >= S.searchPlan[S.loc][i].steps;
+  }).length;
   main.innerHTML='<section class="screen">'
     +'<div class="case-head"><h2>'+esc(c.tpl.title)+'</h2><span>'+foundCount()+' / 3 clues</span></div>'
     +'<div class="tabs">'+tabs+'</div>'
-    +'<div class="scene">'+sceneSVG(S.loc)+spots+'</div>'
+    +'<div class="scene">'+sceneSVG(S.loc)+overlay+spots+'</div>'
     +'<div class="dialogue"><div class="duo">'+duoSVG()+'</div><p>'+msg+'</p></div>'
     + evidenceTray()
-    +'<div class="gazette"><small>Stars Hollow Gazette</small><b>'
-    +(foundCount()===0?"Local detectives on the case, coffee supplies holding":foundCount()<3?"Clues mounting in the "+esc(c.tpl.title.replace("The Case of the ","").toLowerCase())+" mystery":"All three clues found — accusation expected hourly")
-    +'</b></div>'
     +'<div class="row"><button class="btn teal" id="interviewBtn">Interview suspects</button>'
     +'<button class="btn ghost" id="hintBtn" style="flex:0 0 104px">Hint ('+S.hints+')</button></div>'
     +'<button class="btn big" id="accuseBtn">Accuse a suspect</button>'
     +'</section>';
   main.querySelectorAll(".tab").forEach(function(b){
-    b.addEventListener("click",function(){ S.loc=b.dataset.loc; sfx("pop"); screenInvestigate(msg); });
+    b.addEventListener("click",function(){
+      S.loc=b.dataset.loc; S.lastTap=null; sfx("pop");
+      var name=LOCS.filter(function(l){return l.id===S.loc;})[0].name;
+      screenInvestigate("<b>"+name+".</b> Nothing is handed over here: tap objects to search them, and keep tapping the ones that need opening, lifting or moving. "+pick(DUO_QUIPS));
+    });
   });
-  main.querySelectorAll(".hotspot").forEach(function(b){
-    b.addEventListener("click",function(){ tapSpot(parseInt(b.dataset.spot,10)); });
+  main.querySelectorAll(".spot").forEach(function(b){
+    b.addEventListener("click",function(){ tapObject(parseInt(b.dataset.spot,10)); });
   });
   document.getElementById("interviewBtn").addEventListener("click",function(){ sfx("pop"); screenInterview(); });
   document.getElementById("accuseBtn").addEventListener("click",function(){ sfx("pop"); screenAccuse(); });
   document.getElementById("hintBtn").addEventListener("click",useHint);
   updateHUD();
 }
-function tapSpot(i){
-  var key=S.loc+"-"+i, clue=clueAt(S.loc,i);
-  if(clue && !S.found[clue.type]){
-    S.found[clue.type]=true; S.taps++; S.coffee+=1; S.hintSpot=null; sfx("clue");
-    var extra = foundCount()===3 ? " <b>That's all three clues.</b> Interview everyone, then accuse." : "";
-    screenInvestigate("<b>Clue found!</b> "+clue.text+extra);
-    toast("Evidence collected · +1 coffee cup");
-  } else if(clue){
-    sfx("pop"); screenInvestigate("Already bagged that clue. Rory labelled it. Twice. With glitter pen.");
-  } else {
-    if(!S.tapped[key]){ S.tapped[key]=true; S.taps++; }
+function tapObject(i){
+  var obj=SEARCH_OBJECTS[S.loc][i], key=S.loc+"-"+i;
+  var plan=S.searchPlan[S.loc][i], stage=S.searchState[key]||0;
+  var clue=clueAt(S.loc,i);
+  S.lastTap=key;
+  if(stage>=plan.steps){
     sfx("pop");
-    screenInvestigate(pick(FLAVOUR[S.loc])+" <b>Try another spot.</b>");
+    screenInvestigate(clue && S.found[clue.type]
+      ? "Already found the clue in the <b>"+obj.label.toLowerCase()+"</b>. Rory labelled it. Twice. With glitter pen."
+      : "Already searched the <b>"+obj.label.toLowerCase()+"</b> properly. Nothing there. Try somewhere you have not turned upside down yet.");
+    return;
   }
+  stage++; S.searchState[key]=stage; S.taps++;
+  var action=obj.actions[Math.min(stage-1, obj.actions.length-1)];
+  if(stage<plan.steps){
+    sfx("pop");
+    var promising=(clue && !S.found[clue.type]) || plan.tease;
+    screenInvestigate("<b>"+action+"...</b> "
+      +(promising
+        ? "Wait. Something is tucked back here. <b>Tap the "+obj.label.toLowerCase()+" again</b> to get a proper look."
+        : obj.mid+" <b>Tap it again</b> to finish searching, just to be sure."));
+    return;
+  }
+  /* final step: only now is anything revealed */
+  if(clue && !S.found[clue.type]){
+    S.found[clue.type]=true; S.coffee+=2; sfx("clue");
+    if(S.hintArea && S.hintArea.loc===S.loc) S.hintArea=null;
+    var extra = foundCount()===3
+      ? " <b>That's all three clues.</b> Check Rory's notebook, interview everyone, then accuse. Remember, suspects share traits, so you need all three to be sure."
+      : " <b>"+(3-foundCount())+" clue"+(foundCount()===2?"":"s")+" still hidden</b> somewhere in town. Keep searching.";
+    screenInvestigate("<b>"+action+"... and there it is!</b> "+clue.text+extra);
+    toast("Evidence collected · +2 coffee cups");
+  } else {
+    S.wrongSearches++; sfx("bad");
+    var penalty="";
+    if(S.coffee>0){ S.coffee--; penalty=" Lorelai needs a refill after that: <b>-1 coffee cup</b>."; }
+    var searchedHere=SEARCH_OBJECTS[S.loc].filter(function(o,j){
+      return (S.searchState[S.loc+"-"+j]||0) >= S.searchPlan[S.loc][j].steps;
+    }).length;
+    screenInvestigate("<b>"+action+"...</b> "+obj.decoy+" <b>No clue here.</b>"+penalty
+      +" ("+searchedHere+" of "+SEARCH_OBJECTS[S.loc].length+" spots searched in this place.)");
+    toast("No clue there"+(penalty?" · -1 coffee cup":""));
+  }
+  updateHUD();
 }
 function useHint(){
   var missing=S.cur.clues.filter(function(c){ return !S.found[c.type]; });
   if(!missing.length){ toast("You have all three clues already"); return; }
   if(S.hints<=0){ toast("No hints left — solve a case to earn one"); sfx("bad"); return; }
-  S.hints--; var c=missing[0]; S.hintSpot={loc:c.loc, spot:c.spot}; S.loc=c.loc; sfx("clue");
+  var c=missing[0], obj=SEARCH_OBJECTS[c.loc][c.spot];
+  var side=obj.x<50?"left":"right", row=obj.y<50?"top":"bottom";
+  S.hints--; sfx("clue");
   var locName=LOCS.filter(function(l){return l.id===c.loc;})[0].name;
-  screenInvestigate("<b>Hint:</b> Rory's notebook says check the <b>"+HOTSPOTS[c.loc][c.spot].label+"</b> at the "+locName+". The glowing spot, Mum. That one.");
+  if(S.hintArea && S.hintArea.loc===c.loc && !S.hintArea.row){
+    /* second hint on the same clue narrows the area, still not the object */
+    S.hintArea={loc:c.loc, side:side, row:row}; S.loc=c.loc; S.lastTap=null;
+    screenInvestigate("<b>Hint:</b> Rory's notebook narrows it to the <b>"+row+"-"+side+" area of "+locName+"</b>. "
+      +"The glowing spots are the ones to search. Which one is hiding it is still up to you.");
+  } else {
+    S.hintArea={loc:c.loc, side:side, row:null}; S.loc=c.loc; S.lastTap=null;
+    screenInvestigate("<b>Hint:</b> Rory's notebook says a clue is hidden somewhere on the <b>"+side+" side of "+locName+"</b>. "
+      +"Search the glowing objects properly, opening and moving things as you go.");
+  }
 }
+
 function suspectCard(s, mode){
   var out=S.eliminated[s.person.name];
   return '<button class="sus'+(S.selected===s.person.name?" sel":"")+(out?" out":"")+'" data-name="'+esc(s.person.name)+'" '+(out?"disabled":"")+'>'
@@ -655,17 +912,86 @@ function suspectCard(s, mode){
     +'</button>';
 }
 function findSuspect(name){ return S.cur.suspects.filter(function(s){return s.person.name===name;})[0]; }
-function notebookHTML(){
-  var lines=S.cur.suspects.filter(function(s){return S.interviewed[s.person.name];}).map(function(s){
-    return "<p>"+esc(s.person.name)+" — "+s.shoes.label+" · smells of "+s.scent.label+" · "+s.scarf.label+"</p>";
-  }).join("");
-  return '<div class="notebook"><h3>Rory\'s notebook</h3>'
-    +(lines||"<p>Interview suspects and Rory will note their shoes, scent and scarf here.</p>")+'</div>';
+function traitCell(s, type){
+  if(!S.interviewed[s.person.name]) return '<div>?</div>';
+  var clue=S.cur.clues.filter(function(c){return c.type===type;})[0];
+  var trait=s[type];
+  var label=trait.icon+" "+TRAIT_SHORT[trait.id];
+  if(!S.found[type]) return '<div>'+label+'</div>';
+  var match=trait.id===clue.item.id;
+  return '<div class="'+(match?"yes":"no")+'">'+label+(match?" ✓":" ✗")+'</div>';
 }
+function notebookHTML(){
+  var rows=S.cur.suspects.map(function(s){
+    var interviewed=S.interviewed[s.person.name];
+    var ruledOut=interviewed && S.cur.clues.some(function(c){
+      return S.found[c.type] && s[c.type].id!==c.item.id;
+    });
+    var possible=interviewed && foundCount()>0 && !ruledOut;
+    var nameCls="nb-name"+(ruledOut?" ruled":"")+(possible?" possible":"");
+    return '<div class="'+nameCls+'">'+esc(s.person.name)
+      +(ruledOut?"<br><small>ruled out</small>":possible?"<br><small>still possible</small>":"")
+      +'</div>'+traitCell(s,"shoes")+traitCell(s,"scent")+traitCell(s,"scarf");
+  }).join("");
+  var notes=S.cur.suspects.filter(function(s){return S.interviewed[s.person.name];}).map(function(s){
+    return "<p><b>"+esc(s.person.name)+"</b> says they were at "+esc(s.alibi)+" (witness: "+esc(s.witness)+"). Habit: "+esc(s.habit)+".</p>";
+  }).join("");
+  return '<div class="notebook"><h3>Rory\'s notebook — who matches the clues?</h3>'
+    +'<div class="nb-grid"><div class="nb-head">Suspect</div><div class="nb-head">👟 Shoes</div>'
+    +'<div class="nb-head">👃 Scent</div><div class="nb-head">🧣 Scarf</div>'+rows+'</div>'
+    +'<p class="nb-note">✓ matches a found clue · ✗ does not match · no mark means that clue is still hidden. '
+    +'Suspects share traits, so only one person matches all three.</p>'
+    +(notes||"<p>Interview suspects and Rory will note their shoes, scent, scarf, alibi and habits here.</p>")
+    +'</div>';
+}
+function interviewLine(s){
+  var shoes="<b>"+s.shoes.label+"</b>", scent="<b>"+s.scent.label+"</b>", scarf="<b>"+s.scarf.label+"</b>";
+  var alibi="the <b>"+s.alibi+"</b>";
+  switch(s.person.name){
+    case "Luke": return "<b>Luke</b> does not look up from the coffee pot. \"I was at "+alibi+", working. Ask "+s.witness+", they were there. "
+      +"Yeah, these are my "+shoes+", I smell of "+scent+" because I live in a diner, and the "+scarf+" is mine. "
+      +"You want coffee or an interrogation? Because one of those I do well.\" He refills your cup without being asked.";
+    case "Sookie": return "<b>Sookie</b> waves a spoon like a conductor. \"Oh! Oh, I was at "+alibi+", tasting things. "+s.witness+" saw me, I made them try the soup twice. "
+      +"My "+shoes+" have flour on them, I smell of "+scent+" because the kitchen gets into everything, and my "+scarf+"? I wear it to taste-test in. "
+      +"Wait, are you accusing me? Should I make snacks for the accusation?\"";
+    case "Kirk": return "<b>Kirk</b> hands you three business cards. \"At the time in question I was at "+alibi+", working one of my jobs. "+s.witness+" can confirm, I charged them for it. "
+      +"Observe my "+shoes+", my signature smell of "+scent+", and my "+scarf+". "
+      +"I have also prepared a one-man show about my innocence. Tickets are available.\"";
+    case "Taylor": return "<b>Taylor</b> produces a clipboard from nowhere. \"I was at "+alibi+", conducting official town business. "+s.witness+" witnessed it and there is a form. "
+      +"My "+shoes+" are regulation, I smell of "+scent+", and this "+scarf+" has been approved by the town council. "
+      +"I trust this investigation has the correct permits.\"";
+    case "Emily": return "<b>Emily</b> inspects you over her glasses. \"I was at "+alibi+", which is more than can be said for some people's manners. "+s.witness+" was present. "
+      +"My "+shoes+" are impeccable, my scent is "+scent+", and my "+scarf+" is not a topic for a diner interrogation. "
+      +"Friday night dinner is at seven. Do not be late, and do bring the culprit.\"";
+    case "Paris": return "<b>Paris</b> has already made a chart. \"I was at "+alibi+", being productive, unlike everyone else in this town. Ask "+s.witness+", I quizzed them afterwards. "
+      +""+shoes+", smell of "+scent+", "+scarf+". I have documented all of it, colour-coded. "
+      +"Frankly, if I had done it, you would never have found a single clue.\"";
+    case "Lane": return "<b>Lane</b> taps a drumbeat on the table. \"I was at "+alibi+", probably with headphones on. "+s.witness+" saw me air-drumming. "
+      +"My "+shoes+" are for gigs, I smell of "+scent+", and the "+scarf+" is very rock and roll if you squint. "
+      +"Also, whoever did it has terrible taste. I can just tell.\"";
+    case "Dean": return "<b>Dean</b> sets down two shopping bags he was carrying for someone else. \"I was at "+alibi+", helping out. "+s.witness+" can tell you. "
+      +"These "+shoes+" are mine, I smell of "+scent+", and yeah, the "+scarf+" too. "
+      +"I would not take anything that was not mine. I mostly just carry things for people.\"";
+    case "Jess": return "<b>Jess</b> does not put his book down. \"I was at "+alibi+". Reading. "+s.witness+" saw me, not that it is anyone's business. "
+      +""+shoes+". "+scent+". "+scarf+". There, a full confession of my wardrobe. "
+      +"Are we done? This chapter is better than this conversation.\"";
+    case "Logan": return "<b>Logan</b> grins like this is all a game he is winning. \"I was at "+alibi+", being charming. "+s.witness+" will vouch for me, I bought them breakfast. "
+      +"My "+shoes+", a hint of "+scent+", and the famous "+scarf+". "
+      +"Come on, Ace, if I were going to steal something, it would be much more dramatic.\"";
+    case "Miss Patty": return "<b>Miss Patty</b> fans herself dramatically. \"Darling, I was at "+alibi+", and "+s.witness+" heard everything, because I told them everything. "
+      +"My "+shoes+" have danced on better floors than this, I smell of "+scent+", and my "+scarf+" has stories. "
+      +"Now, between us, I already have three theories and a favourite.\"";
+    case "Babette": return "<b>Babette</b> waves at you twice, loudly. \"I was at "+alibi+", sweetie, ask "+s.witness+", I waved at them the whole time! "
+      +"My little "+shoes+", I smell of "+scent+", and my "+scarf+" matches my cats' collars. "
+      +"Oh, I do hope you catch them, I have told the cats all about it!\"";
+    default: return "<b>"+esc(s.person.name)+"</b>: I was at "+alibi+" with "+s.witness+". My "+shoes+", my smell of "+scent+", and my "+scarf+" are all in Rory's notebook now.";
+  }
+}
+
 function screenInterview(msg){
   var c=S.cur;
   main.innerHTML='<section class="screen">'
-    +'<div class="head-row"><h2>Interview suspects</h2><p>Tap someone to question them</p></div>'
+    +'<div class="head-row"><h2>Interview suspects</h2><p>Shoes, scent &amp; scarf go in the notebook</p></div>'
     +'<div class="sus-grid">'+c.suspects.map(function(s){return suspectCard(s);}).join("")+'</div>'
     +'<div class="dialogue"><div class="duo">'+duoSVG()+'</div><p>'+(msg||"Lorelai: Fast questions, faster coffee. Rory, notebook ready? Rory: Notebook ready, pen ready, dramatic eyebrow ready. Benson and Stabler said to call if anyone runs.")+'</p></div>'
     + evidenceTray() + notebookHTML()
@@ -675,25 +1001,39 @@ function screenInterview(msg){
   main.querySelectorAll(".sus").forEach(function(b){
     b.addEventListener("click",function(){
       var s=findSuspect(b.dataset.name); S.selected=s.person.name; S.interviewed[s.person.name]=true; sfx("pop");
-      var line="<b>"+esc(s.person.name)+"</b> ("+esc(s.person.quirk)+"): I was at the "+s.alibi+" the whole time, ask anyone, well, ask someone, ask the cat. "
-        +"My <b>"+s.shoes.label+"</b> are practically famous, I always smell of <b>"+s.scent.label+"</b>, and this <b>"+s.scarf.label+"</b>? Basically my uniform. "
-        +"Now, are we done? I have a life. A small, cosy, suspiciously well-documented life.";
-      screenInterview(line);
+      screenInterview(interviewLine(s));
     });
   });
   document.getElementById("backBtn").addEventListener("click",function(){ screenInvestigate(pick(DUO_QUIPS)); });
   document.getElementById("accuseBtn2").addEventListener("click",function(){ screenAccuse(); });
 }
+function matchSummary(s){
+  if(!S.interviewed[s.person.name]){
+    return "<b>You have not interviewed "+esc(s.person.name)+" yet.</b> Interview them first and Rory will note their shoes, scent and scarf, "
+      +"then the notebook grid shows exactly how they match the clues.";
+  }
+  var labels={shoes:"Shoes", scent:"Scent", scarf:"Scarf"};
+  var lines=S.cur.clues.map(function(c){
+    if(!S.found[c.type]) return "❔ <b>"+labels[c.type]+":</b> clue still hidden ("+esc(s.person.name)+" has "+s[c.type].label+")";
+    return s[c.type].id===c.item.id
+      ? "✅ <b>"+labels[c.type]+" match:</b> clue is "+c.item.label+", and "+esc(s.person.name)+" has exactly that"
+      : "❌ <b>"+labels[c.type]+" do not match:</b> clue is "+c.item.label+", but "+esc(s.person.name)+" has "+s[c.type].label;
+  });
+  return "<b>Why "+esc(s.person.name)+"?</b><br>"+lines.join("<br>")
+    +"<br>Alibi: "+esc(s.alibi)+" (witness: "+esc(s.witness)+") · Habit: "+esc(s.habit)+".";
+}
 function screenAccuse(){
   var c=S.cur;
   if(S.selected && S.eliminated[S.selected]) S.selected=null;
+  var sel=S.selected?findSuspect(S.selected):null;
   main.innerHTML='<section class="screen">'
     +'<div class="head-row"><h2>Who did it?</h2><p>Match all 3 clues</p></div>'
     +'<div class="sus-grid">'+c.suspects.map(function(s){return suspectCard(s);}).join("")+'</div>'
     +'<div class="dialogue"><div class="duo">'+duoSVG()+'</div><p>'
-    +(foundCount()<3
-      ? "Rory: We only have <b>"+foundCount()+" of 3 clues</b>, Mum. Accusing now is a gamble, and wrong guesses cost a life."
-      : "Lorelai: Shoes, scent, scarf. One person matches all three. Say the name, Rory. Rory: I live for this part.")
+    +(sel ? matchSummary(sel)
+      : foundCount()<3
+        ? "Rory: We only have <b>"+foundCount()+" of 3 clues</b>, Mum, and suspects share traits, so accusing now is a gamble. Wrong guesses cost a life. Tap a suspect to see how they match so far."
+        : "Lorelai: Shoes, scent, scarf. Suspects share traits, but only one person matches all three. Tap a suspect to check the notebook maths before you accuse.")
     +'</p></div>'
     + evidenceTray() + notebookHTML()
     +'<div class="row"><button class="btn ghost" id="backBtn">Keep investigating</button></div>'
@@ -706,6 +1046,7 @@ function screenAccuse(){
   document.getElementById("backBtn").addEventListener("click",function(){ screenInvestigate(pick(DUO_QUIPS)); });
   document.getElementById("confirmBtn").addEventListener("click",accuse);
 }
+
 function loseLife(reason){
   S.lives--; updateHUD(); sfx("bad");
   if(S.lives<=0){ screenGameOver(reason); return true; }
@@ -727,7 +1068,12 @@ function accuse(){
   } else {
     S.eliminated[s.person.name]=true; S.selected=null;
     if(loseLife(esc(s.person.name)+" was innocent, and the real culprit slipped away.")) return;
-    screenInvestigate("<b>Wrong suspect!</b> "+esc(s.person.name)+" has an alibi, three witnesses and a receipt. That cost a life. The clues still point somewhere, follow them properly this time.");
+    var mismatches=S.cur.clues.filter(function(cl){ return S.found[cl.type] && s[cl.type].id!==cl.item.id; })
+      .map(function(cl){ return cl.type+" (clue: "+cl.item.label+", "+s.person.name+": "+s[cl.type].label+")"; });
+    screenInvestigate("<b>Wrong suspect!</b> "+esc(s.person.name)+" has an alibi and a witness, and that cost a life. "
+      +(mismatches.length
+        ? "Look at the notebook: the "+mismatches.join(" and ")+" never matched. Only the culprit matches all three clues."
+        : "You accused before finding every clue, and suspects share traits, so one match proves nothing. Find all three clues first."));
     toast("Wrong accusation · -1 life");
   }
 }
@@ -792,9 +1138,9 @@ function screenCourt(flash){
 function screenVerdict(){
   clearInterval(S.courtTimer);
   S.solved++; S.coffee+=5;
-  if(S.hints<5) S.hints++;
+  if(S.hints<3) S.hints++;
   var bonus="";
-  if(S.taps<=6){ S.coffee+=3; bonus=" Sharp investigating bonus: +3 cups."; }
+  if(S.wrongSearches<=3){ S.coffee+=3; bonus=" Sharp searching bonus: +3 cups, barely a cushion disturbed."; }
   if(S.solved%3===0 && S.lives<5){ S.lives++; bonus+=" Extra life earned!"; }
   sfx("win"); updateHUD();
   var c=S.cur;
@@ -825,7 +1171,7 @@ function screenGameOver(reason){
     +'<button class="btn ghost" id="shareBtn">Share my score</button>'
     +'</section>';
   document.getElementById("againBtn").addEventListener("click",function(){
-    S.coffee=0; S.lives=3; S.hints=3; S.solved=0; S.caseNum=0; S.caseOrder=[];
+    S.coffee=0; S.lives=3; S.hints=2; S.solved=0; S.caseNum=0; S.caseOrder=[];
     newCase(); screenCaseCard();
   });
   document.getElementById("shareBtn").addEventListener("click",shareScore);
