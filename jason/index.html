@@ -89,25 +89,30 @@
       .wrap {
         position: relative; z-index: 1;
         max-width: 560px; margin: 0 auto;
-        padding: 12px 12px 14px;
-        display: flex; flex-direction: column; align-items: center; gap: 9px;
-        --board: max(272px, min(94vw, 470px, calc(100dvh - 374px)));
+        padding: 8px 10px 10px;
+        display: flex; flex-direction: column; align-items: center; gap: 6px;
+        /* Board takes whatever height is left after the compact header,
+           stats, message and buttons, so the whole game fits one phone
+           screen with no scrolling and Clear always reachable. */
+        --board: max(220px, min(94vw, 470px,
+          calc(100dvh - 368px - max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)))));
       }
       header {
         width: var(--board); max-width: 100%;
         display: flex; align-items: center; justify-content: space-between; gap: 10px;
       }
       .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
-      .brand .maskSvg { width: 38px; height: auto; flex: 0 0 auto; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.45)); }
+      .brand .maskSvg { width: 30px; height: auto; flex: 0 0 auto; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.45)); }
       h1 {
         font-family: "Creepster", "Barlow Condensed", sans-serif;
-        font-size: clamp(26px, 7vw, 36px); line-height: 0.95; margin: 0; letter-spacing: 0.02em;
+        font-size: clamp(22px, 6vw, 30px); line-height: 1; margin: 0; letter-spacing: 0.02em;
         font-weight: 400; text-shadow: 2px 2px 0 rgba(143, 26, 32, 0.75);
+        white-space: nowrap;
       }
-      .brand p { margin: 2px 0 0; color: var(--muted); font-size: 13.5px; font-weight: 600; letter-spacing: 0.04em; }
-      .topbtns { display: flex; gap: 8px; flex: 0 0 auto; }
+      .brand p { margin: 1px 0 0; color: var(--muted); font-size: 12.5px; font-weight: 600; letter-spacing: 0.04em; white-space: nowrap; }
+      .topbtns { display: flex; gap: 7px; flex: 0 0 auto; }
       .iconbtn {
-        width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--panel-line);
+        width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--panel-line);
         background: var(--pill); color: var(--ink); display: grid; place-items: center; cursor: pointer;
       }
       .iconbtn svg { width: 21px; height: 21px; }
@@ -118,11 +123,11 @@
         display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px;
       }
       .pill {
-        background: var(--pill); border: 1px solid var(--panel-line); border-radius: 14px;
-        padding: 5px 4px 6px; text-align: center; min-width: 0;
+        background: var(--pill); border: 1px solid var(--panel-line); border-radius: 12px;
+        padding: 3px 4px 4px; text-align: center; min-width: 0;
       }
-      .pill .lab { display: block; font-size: 10.5px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
-      .pill .val { display: block; font-family: "Barlow Condensed", sans-serif; font-size: 21px; font-weight: 700; line-height: 1.05; font-variant-numeric: tabular-nums; }
+      .pill .lab { display: block; font-size: 9.5px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+      .pill .val { display: block; font-family: "Barlow Condensed", sans-serif; font-size: 18px; font-weight: 700; line-height: 1.05; font-variant-numeric: tabular-nums; }
       .pill .val .of { color: var(--muted); font-size: 16px; }
 
       .segmented {
@@ -132,15 +137,15 @@
       }
       .segmented button {
         border: 0; background: transparent; color: var(--muted); cursor: pointer; border-radius: 12px;
-        padding: 5px 2px 6px; min-height: 44px; font-family: inherit;
+        padding: 4px 2px 5px; min-height: 40px; font-family: inherit;
       }
-      .segmented button .nm { display: block; font-family: "Barlow Condensed", sans-serif; font-size: 16.5px; font-weight: 700; line-height: 1; letter-spacing: 0.02em; }
-      .segmented button .sz { display: block; font-size: 11px; font-weight: 600; margin-top: 2px; opacity: 0.85; }
+      .segmented button .nm { display: block; font-family: "Barlow Condensed", sans-serif; font-size: 15.5px; font-weight: 700; line-height: 1; letter-spacing: 0.02em; }
+      .segmented button .sz { display: block; font-size: 10.5px; font-weight: 600; margin-top: 2px; opacity: 0.85; }
       .segmented button.on { background: var(--seg-on); color: var(--seg-on-ink); box-shadow: 0 3px 10px rgba(0,0,0,0.25); }
 
       .rule {
         width: var(--board); max-width: 100%; margin: 0; text-align: center;
-        font-size: 15px; line-height: 1.35; color: var(--ink);
+        font-size: 13.5px; line-height: 1.3; color: var(--ink);
       }
       .rule b { color: var(--gold); }
       @media (prefers-color-scheme: light) { .rule b { color: #8f1a20; } }
@@ -152,6 +157,7 @@
         border: 5px solid var(--board-frame); border-radius: 16px; overflow: hidden;
         box-shadow: var(--shadow);
         touch-action: none; user-select: none; -webkit-user-select: none;
+        -webkit-touch-callout: none;
         background: #223;
       }
       .cell {
@@ -160,6 +166,7 @@
         --cell: calc(var(--board) / var(--n, 7));
       }
       .cell:focus-visible { outline: 3px solid var(--gold); outline-offset: -3px; z-index: 2; }
+      .cell:active { filter: brightness(1.14); }
       .cell .xmark {
         font-size: calc(var(--cell) * 0.5); line-height: 1; font-weight: 700;
         color: rgba(26, 22, 38, 0.78); pointer-events: none;
@@ -187,8 +194,9 @@
       }
 
       #message {
-        width: var(--board); max-width: 100%; margin: 0; min-height: 22px; text-align: center;
-        font-size: 15.5px; font-weight: 600; color: var(--muted);
+        width: var(--board); max-width: 100%; margin: 0; min-height: 38px; text-align: center;
+        font-size: 14.5px; line-height: 1.3; font-weight: 600; color: var(--muted);
+        display: flex; align-items: center; justify-content: center;
       }
       #message.warn { color: var(--warn); }
       #message.good { color: #7fd08c; }
@@ -200,22 +208,26 @@
       }
       .controls button, .bigbtn, .ghostbtn {
         font-family: "Barlow Condensed", sans-serif; font-weight: 700; letter-spacing: 0.03em;
-        border-radius: 14px; cursor: pointer; min-height: 50px;
+        border-radius: 14px; cursor: pointer; min-height: 46px;
       }
       .controls button {
         background: var(--btn); color: var(--btn-ink); border: 1px solid var(--panel-line);
-        font-size: 18px; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 6px 2px;
+        font-size: 17px; display: flex; align-items: center; justify-content: center; gap: 5px; padding: 5px 2px;
       }
       .controls button svg { width: 18px; height: 18px; flex: 0 0 auto; }
       .controls button:active, .bigbtn:active, .ghostbtn:active { transform: scale(0.97); }
       .controls button:disabled { opacity: 0.38; cursor: default; transform: none; }
+      .controls button.attention {
+        outline: 3px solid var(--gold); outline-offset: 2px;
+        animation: pulse 0.7s ease-in-out infinite alternate;
+      }
 
       .subcontrols {
         width: var(--board); max-width: 100%;
         display: flex; align-items: center; justify-content: space-between; gap: 10px;
       }
       .toggle {
-        display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 4px 6px;
+        display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 3px 6px;
         background: none; border: 0; color: var(--ink); font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer;
       }
       .toggle .track {
@@ -229,7 +241,7 @@
       .toggle[aria-pressed="true"] .track { background: #2e7d4f; }
       .toggle[aria-pressed="true"] .track::after { left: 23px; }
       .howbtn {
-        min-height: 44px; padding: 6px 14px; border-radius: 999px; cursor: pointer;
+        min-height: 40px; padding: 5px 14px; border-radius: 999px; cursor: pointer;
         background: var(--pill); color: var(--ink); border: 1px solid var(--panel-line);
         font-family: inherit; font-size: 15px; font-weight: 700;
       }
@@ -292,8 +304,13 @@
       #toast.show { opacity: 1; transform: translate(-50%, 0); }
 
       button:focus-visible, .toggle:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+      /* Short phone screens (the app header eats the top): drop the
+         subtitle and footer so every button stays on screen. */
+      @media (max-height: 920px) {
+        .brand p, footer { display: none; }
+      }
       @media (prefers-reduced-motion: reduce) {
-        .fog, .loadingmask, .cell.conflict::after { animation: none; }
+        .fog, .loadingmask, .cell.conflict::after, .controls button.attention { animation: none; }
         .cell.pop .maskSvg { animation: none; }
         #toast { transition: none; }
       }
@@ -757,10 +774,33 @@
         return auto;
       }
 
+      /* A board is stuck when some row, column or colour has no Jason
+         and every square in it is ✕'d out, so Jason has nowhere to go. */
+      function boardStuck(masks) {
+        if (masks.length >= n) return false;
+        var groups = [], r, c, i;
+        for (r = 0; r < n; r++) { var row = []; for (c = 0; c < n; c++) row.push(r * n + c); groups.push(row); }
+        for (c = 0; c < n; c++) { var col = []; for (r = 0; r < n; r++) col.push(r * n + c); groups.push(col); }
+        for (i = 0; i < n; i++) {
+          var reg = [];
+          for (var j = 0; j < n * n; j++) if (region[j] === i) reg.push(j);
+          groups.push(reg);
+        }
+        return groups.some(function (g) {
+          var hasJason = g.some(function (idx) { return grid[idx] === 2; });
+          var hasOpen = g.some(function (idx) { return grid[idx] === 0; });
+          return !hasJason && !hasOpen;
+        });
+      }
+
       function render() {
         var masks = maskPositions();
         var conflicts = computeConflicts(masks);
         var auto = computeAutoX(masks);
+        var stuck = !won && boardStuck(masks);
+        var allX = masks.length === 0 && grid.every(function (v) { return v === 1; });
+        var anyX = grid.some(function (v) { return v === 1; });
+        document.getElementById("clearBtn").classList.toggle("attention", stuck);
         for (var i = 0; i < n * n; i++) {
           var cell = cells[i];
           if (!cell) continue;
@@ -793,10 +833,13 @@
 
         if (!won) {
           var msg = "", cls = "";
-          if (conflicts.reasons.touching) { msg = "Two Jasons are touching. They need their space."; cls = "warn"; }
+          if (allX) { msg = "Every square is ✕. Tap Clear to start again."; cls = "warn"; }
+          else if (stuck) { msg = "No room left for a Jason. Tap Undo, or Clear."; cls = "warn"; }
+          else if (conflicts.reasons.touching) { msg = "Two Jasons are touching. They need their space."; cls = "warn"; }
           else if (conflicts.reasons.row) { msg = "Two Jasons share a row. One per row, remember."; cls = "warn"; }
           else if (conflicts.reasons.column) { msg = "Two Jasons share a column. One per column."; cls = "warn"; }
           else if (conflicts.reasons.colour) { msg = "Two Jasons share a colour. One per colour."; cls = "warn"; }
+          else if (masks.length === 0 && anyX) msg = "Tap a ✕ again to place Jason there.";
           else if (masks.length === 0) msg = "Tap a square once for ✕, again to place Jason.";
           else if (masks.length === n - 1) { msg = "One Jason left to find. He's close…"; cls = "good"; }
           else msg = masks.length + " of " + n + " Jasons placed. Keep going.";
@@ -830,8 +873,11 @@
         if (boardLocked) return;
         pushUndo();
         lastPlaced = -1;
-        if (grid[idx] === 0) { grid[idx] = 1; sfx("x"); }
-        else if (grid[idx] === 1) { grid[idx] = 2; lastPlaced = idx; sfx("mask"); }
+        /* A square already showing an auto ✕ counts as ✕'d, so one tap
+           there places Jason, same as tapping your own ✕. */
+        var showingAutoX = grid[idx] === 0 && computeAutoX(maskPositions())[idx];
+        if (grid[idx] === 0 && !showingAutoX) { grid[idx] = 1; sfx("x"); }
+        else if (grid[idx] === 1 || showingAutoX) { grid[idx] = 2; lastPlaced = idx; sfx("mask"); }
         else { grid[idx] = 0; delete hinted[idx]; sfx("clear"); }
         afterMove(grid[idx] === 2);
       }
@@ -844,36 +890,75 @@
         afterMove(grid[idx] === 2);
       }
 
-      var paintMode = false, paintPushed = false;
+      /* Queens-style input, exactly like the cat game:
+         tap once for ✕, tap again for Jason, tap again to clear;
+         drag to paint ✕s. A drag only starts painting once the finger
+         has deliberately slid into another square, it only ever paints
+         empty squares (never over a Jason or an auto ✕), it stops if
+         the finger leaves the board, and one whole drag is one Undo.
+         So a stray swipe or a wobbly tap can't fill the board. */
+      var press = null, lastPaintSfx = 0;
+      function cellAtPoint(x, y) {
+        var el = document.elementFromPoint(x, y);
+        var cell = el && el.closest ? el.closest(".cell") : null;
+        return cell ? Number(cell.dataset.idx) : -1;
+      }
+      function paintCell(idx) {
+        if (idx < 0 || grid[idx] !== 0 || press.auto[idx]) return;
+        grid[idx] = 1;
+        lastPlaced = -1;
+        var now = Date.now();
+        if (now - lastPaintSfx > 70) { lastPaintSfx = now; sfx("x"); }
+        render();
+      }
       boardEl.addEventListener("pointerdown", function (e) {
         var cell = e.target.closest(".cell");
-        if (!cell || boardLocked) return;
+        if (!cell || boardLocked || press) return;
         e.preventDefault();
         var idx = Number(cell.dataset.idx);
-        try { cell.focus({ preventScroll: true }); } catch (err) {}
         if (e.button === 2) { toggleMask(idx); return; }
         if (e.button !== 0 && e.pointerType === "mouse") return;
-        paintMode = grid[idx] === 0;
-        paintPushed = false;
-        if (paintMode) {
-          pushUndo(); paintPushed = true;
-          grid[idx] = 1; lastPlaced = -1; sfx("x");
-          afterMove(false);
+        var auto = computeAutoX(maskPositions());
+        press = {
+          id: e.pointerId, idx: idx, x: e.clientX, y: e.clientY,
+          auto: auto,
+          canPaint: grid[idx] === 0 && !auto[idx],
+          painting: false, dead: false
+        };
+      });
+      window.addEventListener("pointermove", function (e) {
+        if (!press || e.pointerId !== press.id || boardLocked || press.dead) return;
+        var idx = cellAtPoint(e.clientX, e.clientY);
+        if (!press.painting) {
+          if (!press.canPaint || idx < 0 || idx === press.idx) return;
+          var dx = e.clientX - press.x, dy = e.clientY - press.y;
+          var cellSize = boardEl.clientWidth / n;
+          if (Math.sqrt(dx * dx + dy * dy) < Math.max(24, cellSize * 0.5)) return;
+          press.painting = true;
+          pushUndo();
+          paintCell(press.idx);
+          paintCell(idx);
+        } else if (idx < 0) {
+          press.dead = true; /* finger left the board: stop painting */
         } else {
-          cycleCell(idx);
+          paintCell(idx);
         }
       });
-      boardEl.addEventListener("pointermove", function (e) {
-        if (!paintMode || boardLocked) return;
-        var el = document.elementFromPoint(e.clientX, e.clientY);
-        var cell = el && el.closest ? el.closest(".cell") : null;
-        if (!cell) return;
-        var idx = Number(cell.dataset.idx);
-        if (grid[idx] === 0) { grid[idx] = 1; render(); }
+      window.addEventListener("pointerup", function (e) {
+        if (!press || e.pointerId !== press.id) return;
+        var start = press;
+        press = null;
+        if (boardLocked || start.painting) return;
+        var dx = e.clientX - start.x, dy = e.clientY - start.y;
+        var dist = Math.sqrt(dx * dx + dy * dy);
+        if (cellAtPoint(e.clientX, e.clientY) === start.idx || dist < 20) {
+          cycleCell(start.idx);
+        }
       });
-      function endPaint() { paintMode = false; paintPushed = false; }
-      window.addEventListener("pointerup", endPaint);
-      window.addEventListener("pointercancel", endPaint);
+      window.addEventListener("pointercancel", function (e) {
+        if (press && e.pointerId === press.id) press = null;
+      });
+      window.addEventListener("blur", function () { press = null; });
       boardEl.addEventListener("contextmenu", function (e) { e.preventDefault(); });
       boardEl.addEventListener("click", function (e) {
         if (e.detail !== 0) return; /* keyboard Enter/Space only; pointer handled above */
@@ -1053,7 +1138,8 @@
           '<div class="tapbox">' +
           '<b>Tap once</b> puts an ✕ where Jason can\'t be.<br>' +
           '<b>Tap again</b> places Jason. <b>Tap again</b> clears the square.<br>' +
-          '<b>Drag</b> to paint ✕s. Right-click places Jason straight away.<br>' +
+          '<b>Drag</b> across squares to paint ✕s. Right-click places Jason straight away.<br>' +
+          'Stuck with ✕s everywhere? <b>Clear</b> wipes the board, <b>Undo</b> takes back your last tap.<br>' +
           'Tip: start with the smallest colour. It has the fewest hiding spots.' +
           '</div>' +
           '<button type="button" class="bigbtn" id="ovClose">' + (fromPause ? "Back" : "Start playing") + '</button>',
@@ -1176,5 +1262,5 @@
       }
       startPuzzle(6);
     </script>
-  </body>
+  <div style="text-align:center;padding:14px;font-family:sans-serif"><a href="https://horrorsquadworldwide.com/#books" style="color:#e33;font-weight:bold">See my books — Horrorsquad666 Productions</a></div></body>
 </html>
